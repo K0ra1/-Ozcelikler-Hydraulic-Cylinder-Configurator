@@ -1,0 +1,2400 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Rexroth Hidrolik Silindir Konfigüratör</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/exporters/STLExporter.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+:root{--bg-dark:#0d1117;--bg-panel:#161b22;--bg-card:#21262d;--accent-red:#c8102e;--accent-blue:#1f6feb;--accent-cyan:#4ed1a1;--accent-green:#2ea043;--accent-orange:#e65100;--accent-yellow:#f9a825;--text-light:#e6edf3;--text-muted:#8b949e;--border-color:#30363d;--brand-gold:#d4a017;}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',Tahoma,sans-serif;-webkit-tap-highlight-color:transparent;}
+body{background:var(--bg-dark);color:var(--text-light);display:flex;height:100vh;overflow:hidden;}
+.sidebar{width:460px;background:var(--bg-panel);border-right:2px solid var(--border-color);display:flex;flex-direction:column;}
+.header{background:linear-gradient(135deg,#0d1117 0%,#161b22 100%);padding:15px 20px;border-bottom:2px solid var(--accent-red);position:relative;}
+.header h1{font-size:1rem;color:#fff;text-transform:uppercase;letter-spacing:1px;margin-bottom:2px;}
+.header .subtitle{font-size:.7rem;color:var(--text-muted);}
+.header .brand{position:absolute;right:20px;top:15px;color:var(--brand-gold);font-weight:bold;font-size:.85rem;text-align:right;line-height:1.2;}
+.header .brand small{display:block;color:var(--text-muted);font-weight:normal;font-size:.65rem;letter-spacing:.5px;}
+.controls-container{padding:20px;overflow-y:auto;flex-grow:1;-webkit-overflow-scrolling:touch;}
+.section-title{font-size:.82rem;text-transform:uppercase;color:var(--accent-cyan);font-weight:bold;margin:20px 0 10px;border-bottom:2px solid var(--accent-blue);padding-bottom:5px;display:flex;align-items:center;gap:8px;}
+.section-title .num{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;background:var(--accent-blue);color:#fff;border-radius:50%;font-size:.7rem;flex-shrink:0;}
+.section-title:first-child{margin-top:0;}
+.control-group{margin-bottom:12px;}
+.control-group label{display:flex;justify-content:space-between;align-items:center;font-size:.8rem;margin-bottom:5px;color:var(--text-light);}
+.control-group label .unit-badge{background:var(--bg-card);border:1px solid var(--border-color);color:var(--text-muted);font-size:.65rem;padding:1px 6px;border-radius:3px;font-weight:normal;}
+.control-group select,.control-group input[type=number]{width:100%;padding:7px 10px;background:var(--bg-card);border:1px solid var(--border-color);color:#fff;border-radius:4px;font-size:.85rem;outline:none;}
+.control-group select:focus,.control-group input:focus{border-color:var(--accent-blue);}
+.unit-input{display:flex;align-items:center;}
+.unit-input input{flex-grow:1;border-top-right-radius:0;border-bottom-right-radius:0;}
+.unit-input .unit{background:var(--border-color);padding:7px 10px;font-size:.8rem;border-top-right-radius:4px;border-bottom-right-radius:4px;color:#fff;}
+.field-desc{font-size:.68rem;color:var(--text-muted);margin-top:4px;font-style:italic;line-height:1.35;}
+.intro-banner{background:linear-gradient(135deg,rgba(31,111,235,.15),rgba(200,16,46,.1));border-left:4px solid var(--accent-blue);border-radius:6px;padding:12px 14px;margin-bottom:18px;font-size:.75rem;line-height:1.55;}
+.intro-banner h3{color:var(--brand-gold);font-size:.85rem;margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px;}
+.cat-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px;}
+.cat-card{background:var(--bg-card);border:2px solid var(--border-color);border-radius:6px;padding:8px 6px;cursor:pointer;transition:all .15s;text-align:center;font-size:.68rem;}
+.cat-card:hover{border-color:var(--accent-blue);transform:translateY(-2px);}
+.cat-card.active{border-color:var(--accent-red);background:linear-gradient(135deg,rgba(200,16,46,.15),rgba(31,111,235,.15));box-shadow:0 0 10px rgba(200,16,46,.3);}
+.cat-card .cat-icon{font-size:1.4rem;margin-bottom:2px;display:block;}
+.cat-card .cat-name{color:#fff;font-weight:bold;font-size:.68rem;line-height:1.1;}
+.cat-card .cat-count{color:var(--accent-cyan);font-size:.55rem;margin-top:2px;}
+.variant-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:10px;padding:8px;background:var(--bg-card);border:1px solid var(--border-color);border-radius:6px;}
+.variant-chip{position:relative;background:#0d1117;border:2px solid var(--border-color);border-radius:5px;padding:6px 4px;cursor:pointer;text-align:center;font-size:.6rem;transition:all .15s;}
+.variant-chip:hover{border-color:var(--accent-blue);}
+.variant-chip.active{border-color:var(--accent-red);background:linear-gradient(135deg,rgba(200,16,46,.15),rgba(31,111,235,.1));}
+.variant-chip .vc-swatch{width:16px;height:16px;border-radius:50%;margin:0 auto 3px;border:1px solid rgba(255,255,255,.2);}
+.variant-chip .vc-name{color:#fff;font-size:.55rem;font-weight:bold;line-height:1.05;}
+.kpi-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;}
+.kpi-card{background:linear-gradient(135deg,var(--bg-card) 0%,#1a1f26 100%);border:1px solid var(--border-color);border-radius:6px;padding:10px 12px;position:relative;overflow:hidden;}
+.kpi-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent-cyan);}
+.kpi-card.green::before{background:var(--accent-green);}
+.kpi-card.yellow::before{background:var(--accent-yellow);}
+.kpi-label{font-size:.62rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px;}
+.kpi-value{font-size:1.1rem;font-weight:bold;color:#fff;font-family:monospace;}
+.kpi-value small{font-size:.65rem;color:var(--text-muted);font-weight:normal;margin-left:2px;}
+.chart-box{background:var(--bg-card);border:1px solid var(--border-color);border-radius:6px;padding:10px;margin-bottom:12px;}
+.chart-box .chart-title{font-size:.72rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;display:flex;justify-content:space-between;}
+.chart-box .chart-title span:last-child{color:var(--accent-cyan);font-family:monospace;}
+.chart-canvas{width:100% !important;height:150px !important;}
+.gauge-wrap{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;}
+.gauge-box{background:var(--bg-card);border:1px solid var(--border-color);border-radius:6px;padding:10px;position:relative;}
+.gauge-box .gauge-label{font-size:.68rem;color:var(--text-muted);text-align:center;margin-bottom:4px;text-transform:uppercase;}
+.gauge-canvas{width:100% !important;height:110px !important;}
+.gauge-center-text{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;margin-top:14px;}
+.gauge-center-text .gv{font-size:1.1rem;font-weight:bold;color:#fff;font-family:monospace;line-height:1;}
+.gauge-center-text .gl{font-size:.55rem;color:var(--text-muted);text-transform:uppercase;}
+.eng-results{background:#0d1117;border:1px solid var(--border-color);border-radius:6px;padding:12px;margin-top:10px;}
+.eng-row{display:flex;justify-content:space-between;font-size:.8rem;margin-bottom:5px;gap:10px;}
+.eng-row .val{font-weight:bold;color:#fff;font-family:monospace;}
+.eng-row .val.green{color:var(--accent-green);}
+.eng-row .val.orange{color:var(--accent-orange);}
+.eng-row .val.red{color:var(--accent-red);}
+.bom-panel{background:#0d1117;border:1px solid var(--border-color);border-radius:6px;padding:10px;margin-top:8px;}
+.bom-category{font-size:.7rem;text-transform:uppercase;color:var(--accent-orange);font-weight:bold;margin:8px 0 6px;}
+.bom-category:first-child{margin-top:0;}
+.bom-row{display:grid;grid-template-columns:1.4fr 1.2fr 30px;gap:6px;font-size:.72rem;padding:4px 0;border-bottom:1px dashed #21262d;align-items:center;}
+.bom-name{color:var(--text-light);}
+.bom-code{color:var(--accent-cyan);font-family:monospace;font-size:.68rem;}
+.bom-qty{color:var(--accent-orange);font-weight:bold;text-align:right;}
+.code-box{background:#0d1117;padding:10px;border-radius:4px;border-left:4px solid var(--accent-red);font-family:monospace;font-size:.78rem;word-break:break-all;margin-top:8px;color:var(--accent-cyan);user-select:all;}
+.calc-results-overlay{position:absolute;bottom:20px;right:20px;background:rgba(22,27,34,.95);border:1px solid var(--border-color);border-radius:8px;padding:14px 18px;z-index:20;min-width:260px;}
+.calc-results-overlay .section-title{margin-top:0;margin-bottom:8px;border-bottom:1px solid var(--border-color);}
+.calc-row{display:flex;justify-content:space-between;font-size:.78rem;margin-bottom:5px;gap:15px;}
+.calc-val{font-weight:bold;color:#fff;font-family:monospace;}
+.actions{padding:12px 20px;background:#0d1117;border-top:1px solid var(--border-color);display:flex;gap:10px;flex-shrink:0;}
+.btn{flex:1;padding:9px;border:none;border-radius:4px;font-weight:bold;font-size:.8rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;}
+.btn:hover{opacity:.9;transform:translateY(-1px);}
+.btn:disabled{opacity:.6;cursor:wait;transform:none;}
+.btn-primary{background:var(--accent-blue);color:#fff;}
+.btn-secondary{background:var(--bg-card);color:#fff;border:1px solid var(--border-color);}
+.btn-anim{background:var(--accent-green);color:#fff;width:100%;}
+.viewport-container{flex-grow:1;display:flex;flex-direction:column;position:relative;min-width:0;}
+.viewport-header{height:45px;background:var(--bg-panel);border-bottom:1px solid var(--border-color);display:flex;align-items:center;justify-content:space-between;padding:0 20px;}
+.tab-buttons{display:flex;gap:5px;}
+.tab-btn{background:none;border:none;color:var(--text-muted);padding:8px 16px;font-size:.85rem;cursor:pointer;border-bottom:2px solid transparent;}
+.tab-btn.active{color:#fff;border-bottom-color:var(--accent-red);font-weight:bold;}
+.view-options{display:flex;gap:10px;}
+.icon-btn{background:var(--bg-card);border:1px solid var(--border-color);color:#fff;padding:4px 8px;border-radius:4px;cursor:pointer;font-size:.75rem;}
+.icon-btn.active{background:var(--accent-blue);}
+.viewport-content{flex-grow:1;position:relative;background:#0a0d12;overflow:hidden;}
+#viewport-3d{width:100%;height:100%;}
+#viewport-3d canvas{display:block;touch-action:none;}
+#viewport-2d{width:100%;height:100%;display:none;background:#12161f;overflow:auto;position:relative;-webkit-overflow-scrolling:touch;}
+#cad-svg{width:100%;height:100%;min-width:900px;min-height:600px;}
+.overlay-info{position:absolute;bottom:20px;left:20px;background:rgba(22,27,34,.9);padding:8px 12px;border-radius:4px;border:1px solid var(--border-color);font-size:.7rem;color:var(--text-muted);pointer-events:none;z-index:10;}
+.hatch-lines{stroke:#4a5568;stroke-width:.8;}
+.controls-container::-webkit-scrollbar{width:8px;}
+.controls-container::-webkit-scrollbar-thumb{background:var(--border-color);border-radius:4px;}
+.badge-bom{display:inline-block;background:var(--accent-orange);color:#fff;font-size:.6rem;padding:1px 6px;border-radius:8px;margin-left:6px;}
+.mobile-fullscreen-btn{display:none;position:absolute;top:10px;right:10px;background:rgba(31,111,235,.9);color:#fff;border:none;padding:6px 10px;border-radius:4px;font-size:.72rem;font-weight:bold;cursor:pointer;z-index:25;box-shadow:0 2px 6px rgba(0,0,0,.35);backdrop-filter:blur(4px);}
+.mobile-fullscreen-btn:active{transform:scale(.95);}
+.viewport-fallback{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;gap:10px;background:radial-gradient(circle at 50% 40%,#151b24 0%,#0a0d12 75%);color:var(--text-light);z-index:5;}
+.viewport-fallback .vf-icon{font-size:2.2rem;opacity:.9;}
+.viewport-fallback .vf-title{font-size:.95rem;font-weight:bold;color:#fff;text-transform:uppercase;letter-spacing:.5px;}
+.viewport-fallback .vf-msg{font-size:.78rem;color:var(--text-muted);max-width:420px;line-height:1.5;}
+.viewport-fallback .vf-actions{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap;justify-content:center;}
+.viewport-fallback button{background:var(--accent-blue);color:#fff;border:none;padding:8px 14px;border-radius:4px;font-size:.78rem;font-weight:bold;cursor:pointer;}
+.viewport-fallback button.secondary{background:var(--bg-card);border:1px solid var(--border-color);}
+@media (max-width:1024px){.mobile-fullscreen-btn{display:block;}}
+@media (max-width:900px){
+    html,body{height:100%;}
+    body{flex-direction:column;height:100vh;height:100dvh;overflow:hidden;}
+    .sidebar{display:contents;}
+    .header{order:1;flex-shrink:0;padding:10px 14px;border-bottom:2px solid var(--accent-red);}
+    .header h1{font-size:.82rem;}
+    .header .subtitle{font-size:.64rem;}
+    .header .brand{font-size:.75rem;top:10px;right:14px;}
+    .header .brand small{font-size:.58rem;}
+    .viewport-container{order:2;flex:0 0 38vh;height:38vh;min-height:220px;max-height:420px;border-bottom:1px solid var(--border-color);}
+    .controls-container{order:3;flex:1 1 0;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px;background:var(--bg-panel);}
+    .actions{order:4;flex-shrink:0;padding:10px 14px;padding-bottom:calc(10px + env(safe-area-inset-bottom));box-shadow:0 -4px 12px rgba(0,0,0,.3);}
+    .viewport-header{height:auto;padding:5px 10px;flex-direction:column;gap:5px;align-items:stretch;}
+    .tab-buttons{justify-content:center;}
+    .tab-btn{flex:1;padding:5px 8px;font-size:.76rem;text-align:center;}
+    .view-options{justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;gap:4px;padding-bottom:2px;scrollbar-width:none;}
+    .view-options::-webkit-scrollbar{display:none;}
+    .icon-btn{flex-shrink:0;white-space:nowrap;padding:4px 8px;font-size:.68rem;}
+    .calc-results-overlay{bottom:8px;right:8px;padding:8px 10px;min-width:160px;background:rgba(13,17,23,.82);}
+    .calc-results-overlay .section-title{font-size:.65rem;margin-bottom:5px;}
+    .calc-row{font-size:.66rem;margin-bottom:3px;gap:8px;}
+    .overlay-info{bottom:8px;left:8px;font-size:.62rem;padding:4px 7px;background:rgba(13,17,23,.78);}
+}
+@media (max-width:600px){
+    .header{padding:8px 12px;}
+    .header h1{font-size:.76rem;}
+    .header .subtitle{font-size:.6rem;}
+    .header .brand{font-size:.7rem;right:12px;top:8px;}
+    .header .brand small{font-size:.55rem;}
+    .viewport-container{flex:0 0 36vh;height:36vh;min-height:210px;}
+    .controls-container{padding:12px;}
+    .section-title{font-size:.72rem;margin:14px 0 7px;}
+    .section-title .num{width:19px;height:19px;font-size:.62rem;}
+    .intro-banner{padding:9px 11px;font-size:.68rem;margin-bottom:14px;}
+    .intro-banner h3{font-size:.74rem;margin-bottom:3px;}
+    .kpi-grid{gap:6px;}
+    .kpi-card{padding:8px 10px;}
+    .kpi-value{font-size:.95rem;}
+    .chart-canvas{height:125px !important;}
+    .gauge-canvas{height:92px !important;}
+    .gauge-wrap{gap:6px;}
+    .variant-grid{grid-template-columns:repeat(3,1fr);gap:4px;padding:6px;}
+    .variant-chip{padding:5px 3px;}
+    .variant-chip .vc-swatch{width:14px;height:14px;}
+    .variant-chip .vc-name{font-size:.5rem;}
+    .cat-card{padding:7px 5px;}
+    .cat-card .cat-icon{font-size:1.15rem;}
+    .cat-card .cat-name{font-size:.62rem;}
+    .bom-row{grid-template-columns:1.25fr 1.25fr 22px;font-size:.66rem;}
+    .eng-row{font-size:.72rem;}
+    .btn{padding:9px 6px;font-size:.75rem;}
+    .code-box{font-size:.68rem;padding:8px;}
+}
+@media (max-width:400px){
+    .header h1{font-size:.7rem;}
+    .header .subtitle{display:none;}
+    .header .brand{display:none;}
+    .viewport-container{flex:0 0 34vh;height:34vh;min-height:190px;}
+    .calc-results-overlay{display:none;}
+    .overlay-info{display:none;}
+    .view-options{gap:3px;}
+    .icon-btn{padding:3px 6px;font-size:.64rem;}
+    .variant-grid{grid-template-columns:repeat(2,1fr);}
+}
+@media (max-width:900px) and (max-height:500px){
+    .viewport-container{flex:0 0 48vh;height:48vh;min-height:150px;}
+    .header{padding:5px 10px;}
+    .header h1{font-size:.7rem;}
+    .header .subtitle,.header .brand{display:none;}
+}
+body.viewport-fullscreen .sidebar{display:none !important;}
+body.viewport-fullscreen .viewport-container{order:1;flex:1 1 auto;height:100vh;height:100dvh;max-height:none;min-height:0;}
+body.viewport-fullscreen .viewport-header{display:none;}
+body.viewport-fullscreen .mobile-fullscreen-btn{background:rgba(200,16,46,.92);}
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+    <div class="header">
+        <h1>Özçelikler Hidrolik Konfigüratör</h1>
+        <div class="subtitle">19 Varyasyon — 4K Ultra HD</div>
+        <div class="brand">ÖZÇELİKLER<small>Hidrolik Silindir</small></div>
+    </div>
+
+    <div class="controls-container">
+        <div class="intro-banner">
+            <h3>Çoklu Ürün Konfigüratörü</h3>
+            <p>5 kategori, 19 varyasyon.</p>
+        </div>
+
+        <div class="section-title"><span class="num">1</span> Kategori</div>
+        <div class="cat-grid" id="cat-grid"></div>
+
+        <div class="section-title"><span class="num">2</span> Varyasyon</div>
+        <div class="variant-grid" id="variant-grid"></div>
+        <div class="field-desc" id="variant-desc"></div>
+
+        <div class="section-title"><span class="num">3</span> Geometri</div>
+        <div class="control-group">
+            <label for="bore-select"><span>Piston Çapı</span><span class="unit-badge">mm</span></label>
+            <select id="bore-select" onchange="onBoreChange()"></select>
+        </div>
+        <div class="control-group">
+            <label for="rod-select"><span>Mil Çapı</span><span class="unit-badge">mm</span></label>
+            <select id="rod-select" onchange="onRodSelectChange()"></select>
+            <div class="field-desc" id="rod-telescopic-note" style="display:none;color:var(--accent-cyan);">Teleskopik modda kademe çapları otomatik hesaplanır.</div>
+        </div>
+        <div class="control-group">
+            <label for="stroke-input"><span>Strok</span><span class="unit-badge">maks. <span id="stroke-max-label">6000</span> mm</span></label>
+            <div class="unit-input"><input type="number" id="stroke-input" value="800" min="10" max="6000" step="5" oninput="updateParameters()"><span class="unit">mm</span></div>
+        </div>
+        <div class="control-group">
+            <label for="seal-kit-select"><span>Kastaş Sızdırmazlık Seti</span><span class="unit-badge">Hazır Set</span></label>
+            <select id="seal-kit-select" onchange="onSealKitChange()">
+                <option value="std-pu">Kastaş Standart PU (K18 + K22 + K06)</option>
+                <option value="hd-ptfe">Kastaş Ağır Hizmet PTFE (K16 + K21 + K07)</option>
+                <option value="kompakt">Kastaş Kompakt Set (K01 + K33 + K06)</option>
+            </select>
+        </div>
+        <div class="control-group" style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+            <div><label for="seal-piston-select" style="font-size:.7rem;"><span>Piston Keçesi</span></label>
+                <select id="seal-piston-select" onchange="onCustomSealChange()" style="font-size:.75rem;padding:5px;">
+                    <option value="K18">K18 (PU Mavi)</option><option value="K16">K16 (PTFE Bronz)</option><option value="K01">K01 (Kompakt Turkuaz)</option>
+                </select></div>
+            <div><label for="seal-rod-select" style="font-size:.7rem;"><span>Boğaz Keçesi</span></label>
+                <select id="seal-rod-select" onchange="onCustomSealChange()" style="font-size:.75rem;padding:5px;">
+                    <option value="K22">K22 (PU Açık Mavi)</option><option value="K21">K21 (PTFE Bej)</option><option value="K33">K33 (PU Mavi)</option>
+                </select></div>
+            <div><label for="seal-wiper-select" style="font-size:.7rem;"><span>Toz Keçesi</span></label>
+                <select id="seal-wiper-select" onchange="onCustomSealChange()" style="font-size:.75rem;padding:5px;">
+                    <option value="K06">K06 (PU Turkuaz)</option><option value="K07">K07 (Metal Mavi)</option><option value="K06-NBR">K06 (NBR Siyah)</option>
+                </select></div>
+            <div><label for="seal-guide-select" style="font-size:.7rem;"><span>Yataklama</span></label>
+                <select id="seal-guide-select" onchange="onCustomSealChange()" style="font-size:.75rem;padding:5px;">
+                    <option value="K69">K69 (POM Gri)</option><option value="K65">K65 (Fenolik Kahve)</option>
+                </select></div>
+        </div>
+
+        <div class="section-title"><span class="num">4</span> Çalışma</div>
+        <div class="control-group">
+            <label for="pressure-input"><span>Basınç</span><span class="unit-badge">maks. <span id="pressure-max-label">300</span> bar</span></label>
+            <div class="unit-input"><input type="number" id="pressure-input" value="250" min="10" max="300" step="5" oninput="updateParameters()"><span class="unit">bar</span></div>
+        </div>
+        <div class="control-group">
+            <label for="speed-input"><span>Hız</span><span class="unit-badge">mm/s</span></label>
+            <div class="unit-input"><input type="number" id="speed-input" value="100" min="1" max="500" step="5" oninput="updateParameters()"><span class="unit">mm/s</span></div>
+        </div>
+
+        <div class="section-title"><span class="num">5</span> Canlı KPI</div>
+        <div class="kpi-grid">
+            <div class="kpi-card green"><div class="kpi-label">İtme (F₁)</div><div class="kpi-value" id="kpi-push">0 <small>kN</small></div></div>
+            <div class="kpi-card yellow"><div class="kpi-label">Çekme (F₂)</div><div class="kpi-value" id="kpi-pull">0 <small>kN</small></div></div>
+            <div class="kpi-card"><div class="kpi-label">Debi (Q)</div><div class="kpi-value" id="kpi-flow">0 <small>L/min</small></div></div>
+            <div class="kpi-card"><div class="kpi-label">Güç (W)</div><div class="kpi-value" id="kpi-power">0 <small>kW</small></div></div>
+        </div>
+
+        <div class="section-title"><span class="num">6</span> Grafikler</div>
+        <div class="gauge-wrap">
+            <div class="gauge-box"><div class="gauge-label">Burkulma Emniyeti</div>
+                <canvas id="gaugeSafety" class="gauge-canvas"></canvas>
+                <div class="gauge-center-text"><div class="gv" id="gaugeSafetyVal">0</div><div class="gl">FS</div></div>
+            </div>
+            <div class="gauge-box"><div class="gauge-label">Kapasite</div>
+                <canvas id="gaugeCapacity" class="gauge-canvas"></canvas>
+                <div class="gauge-center-text"><div class="gv" id="gaugeCapacityVal">0%</div><div class="gl">MAX</div></div>
+            </div>
+        </div>
+        <div class="chart-box"><div class="chart-title"><span>Basınç - Kuvvet</span><span id="chartForceLabel">p = 250 bar</span></div>
+            <canvas id="chartForcePressure" class="chart-canvas"></canvas></div>
+        <div class="chart-box"><div class="chart-title"><span>Piston Çapı Karşılaştırma</span><span id="chartBoreLabel">kN</span></div>
+            <canvas id="chartBoreCompare" class="chart-canvas"></canvas></div>
+
+        <div class="section-title"><span class="num">7</span> Detaylı Hesap</div>
+        <div class="eng-results">
+            <div class="eng-row"><span>İtme (F₁):</span><span class="val green" id="eng-push">0 kN</span></div>
+            <div class="eng-row"><span>Çekme (F₂):</span><span class="val green" id="eng-pull">0 kN</span></div>
+            <div class="eng-row"><span>Debi (Q):</span><span class="val" id="eng-flow">0 L/min</span></div>
+            <div class="eng-row"><span>Güç (W):</span><span class="val" id="eng-power">0 kW</span></div>
+            <div class="eng-row"><span>Yağ Hacmi:</span><span class="val" id="eng-oil">0 L</span></div>
+            <div class="eng-row"><span>Burkulma (Fk):</span><span class="val orange" id="eng-buckling">0 kN</span></div>
+            <div class="eng-row"><span>Emniyet (FS):</span><span class="val" id="eng-buckling-fs">0.0</span></div>
+        </div>
+
+        <div class="section-title"><span class="num">8</span> BOM <span class="badge-bom" id="bom-count">0</span></div>
+        <div class="bom-panel" id="bom-panel"></div>
+
+        <div class="section-title"><span class="num">9</span> Animasyon</div>
+        <div class="control-group"><button class="btn btn-anim" id="btn-toggle-anim" onclick="toggleAnimation()">Piston Hareketini Başlat</button></div>
+        <div class="control-group"><label for="anim-speed"><span>Hız</span></label><input type="range" id="anim-speed" min="1" max="10" value="3" style="width:100%;"></div>
+        <div class="control-group"><label for="manual-stroke-pos"><span>Manuel Strok Pozisyonu</span><span class="unit-badge" id="manual-stroke-label">0%</span></label><input type="range" id="manual-stroke-pos" min="0" max="100" value="0" style="width:100%;" oninput="onManualStrokeChange(this.value)"></div>
+
+        <div class="section-title"><span class="num">10</span> Sipariş Kodu</div>
+        <div class="code-box" id="order-code">OZC-IM/100/56/800/250</div>
+    </div>
+
+    <div class="actions">
+        <button class="btn btn-primary" onclick="download3DSolid()">3D STL</button>
+        <button class="btn btn-secondary" id="btn-pdf" onclick="download2DPDF()">2D PDF + Grafik</button>
+    </div>
+</div>
+
+<div class="viewport-container">
+    <div class="viewport-header">
+        <div class="tab-buttons">
+            <button class="tab-btn active" id="tab-3d" onclick="switchTab('3d')">3D Görünüm</button>
+            <button class="tab-btn" id="tab-2d" onclick="switchTab('2d')">2D Teknik Resim</button>
+        </div>
+        <div class="view-options">
+            <button class="icon-btn" onclick="setCameraView('iso')" title="İzometrik Görünüm">İzometrik</button>
+            <button class="icon-btn" onclick="setCameraView('front')" title="Ön Görünüm">Ön</button>
+            <button class="icon-btn" onclick="setCameraView('top')" title="Üst Görünüm">Üst</button>
+            <button class="icon-btn" onclick="fitCameraToModel(true)" title="Kamerayı Modele Sığdır">Sığdır</button>
+            <button class="icon-btn active" id="btn-solid" onclick="setVisualMode('solid')">Tam Model</button>
+            <button class="icon-btn" id="btn-cutaway" onclick="setVisualMode('cutaway')">Kesit (1/4)</button>
+        </div>
+    </div>
+    <div class="viewport-content">
+        <div id="viewport-3d"></div>
+        <button class="mobile-fullscreen-btn" id="btn-mobile-fs" onclick="toggleFullscreen()" title="Tam Ekran">⛶ Tam Ekran</button>
+        <div id="viewport-2d">
+            <svg id="cad-svg" xmlns="http://www.w3.org/2000/svg">
+                <defs><pattern id="hatch-pattern" width="8" height="8" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse"><line x1="0" y1="0" x2="0" y2="8" class="hatch-lines"/></pattern></defs>
+                <g id="svg-content"></g>
+            </svg>
+        </div>
+        <div class="calc-results-overlay">
+            <div class="section-title" style="margin-top:0;margin-bottom:8px;border-bottom:1px solid var(--border-color);font-size:.75rem;">Canlı Değerler</div>
+            <div class="calc-row"><span>İtme:</span><span class="calc-val" id="calc-push">0 kN</span></div>
+            <div class="calc-row"><span>Çekme:</span><span class="calc-val" id="calc-pull">0 kN</span></div>
+            <div class="calc-row"><span>Ağırlık:</span><span class="calc-val" id="calc-weight">0 kg</span></div>
+            <div class="calc-row"><span>Burkulma FS:</span><span class="calc-val" id="calc-buckling-fs">0.0</span></div>
+        </div>
+        <div class="overlay-info"><strong>Şekil 1:</strong> <span id="overlay-model-name">Silindir</span> — <span id="overlay-mode">3B model</span></div>
+    </div>
+</div>
+
+<script>
+const CATEGORIES = {
+    'endustriyel': {
+        label: 'Endüstriyel', icon: '⚙️', prefix: 'OZC-EN',
+        maxPressure: 250, maxStroke: 6000,
+        variants: [
+            {id:'std-siyah', name:'Standart Siyah', color:0x1a1a1c, capColor:0x1a1a1c, frontMount:'clevis', rearMount:'clevis', portType:'black'},
+            {id:'tie-rod', name:'Tie-Rod', color:0x1a1a1c, capColor:0x1a1a1c, frontMount:'clevis', rearMount:'square', portType:'black', tieRods:true},
+            {id:'fume-globe', name:'Füme Mafsal', color:0x8a8d92, capColor:0x3a3a40, frontMount:'spherical', rearMount:'spherical', portType:'black'},
+            {id:'fume-double', name:'Füme Çift Çatal', color:0x8a8d92, capColor:0x3a3a40, frontMount:'clevis', rearMount:'clevis', portType:'black'},
+            {id:'beyaz-double', name:'Beyaz Çift Çatal', color:0xf0ece2, capColor:0xe8e4d8, frontMount:'clevis', rearMount:'clevis', portType:'black'}
+        ]
+    },
+    'is-makinesi': {
+        label: 'İş Makinesi', icon: '🚜', prefix: 'OZC-IM',
+        maxPressure: 300, maxStroke: 4000,
+        variants: [
+            {id:'terex-beyaz', name:'Terex Beyaz', color:0xf0ece2, capColor:0xe8e4d8, frontMount:'clevis', rearMount:'clevis', portType:'gold', boltRing:6},
+            {id:'hps-sari', name:'HPS Sarı', color:0xf0a500, capColor:0xf0a500, frontMount:'clevis', rearMount:'clevis', portType:'red-cap', boltRing:12},
+            {id:'mavi-hd', name:'Mavi HD', color:0x1f3ac8, capColor:0x1f3ac8, frontMount:'clevis', rearMount:'clevis', portType:'black', boltRing:6},
+            {id:'sari-port', name:'Sarı Portlu', color:0xd9a52a, capColor:0xd9a52a, frontMount:'clevis', rearMount:'clevis', portType:'steel'},
+            {id:'siyah-hd', name:'Siyah HD', color:0x1a1a1c, capColor:0x1a1a1c, frontMount:'clevis', rearMount:'clevis', portType:'black', hasValveBlock:true}
+        ]
+    },
+    'ozel-tasarim': {
+        label: 'Özel Tasarım', icon: '🔷', prefix: 'OZC-OT',
+        maxPressure: 300, maxStroke: 10000,
+        variants: [
+            {id:'yesil', name:'Yeşil Çatal', color:0x22c522, capColor:0x22c522, frontMount:'clevis', rearMount:'clevis', portType:'steel'},
+            {id:'kirmizi', name:'Kırmızı Flanş', color:0xc41e14, capColor:0xc41e14, frontMount:'square-flange', rearMount:'square-flange', portType:'white', boltRing:16},
+            {id:'mavi-sari', name:'Mavi + Sarı', color:0x1f3ac8, capColor:0xd9a52a, frontMount:'clevis', rearMount:'trunnion', portType:'red'},
+            {id:'beyaz-kare', name:'Beyaz Kare Flanş', color:0xf0ece2, capColor:0xf0ece2, frontMount:'square-flange', rearMount:'square-flange', portType:'steel', boltRing:8},
+            {id:'siyah-valf', name:'Siyah Valf Bloğu', color:0x1a1a1c, capColor:0x1a1a1c, frontMount:'clevis', rearMount:'clevis', portType:'black', hasValveBlock:true},
+            {id:'siyah-sensor', name:'Siyah Sensörlü', color:0x1a1a1c, capColor:0x1a1a1c, frontMount:'clevis', rearMount:'clevis', portType:'black', hasSensorBlock:true, hasValveBlock:true}
+        ]
+    },
+    'teleskopik': {
+        label: 'Teleskopik', icon: '🔭', prefix: 'OZC-TL',
+        maxPressure: 250, maxStroke: 10000,
+        variants: [
+            {id:'kirmizi-3', name:'Kırmızı 3K', color:0xc8102e, stages:3},
+            {id:'kirmizi-4', name:'Kırmızı 4K', color:0xc8102e, stages:4},
+            {id:'kirmizi-5', name:'Kırmızı 5K', color:0xc8102e, stages:5},
+            {id:'siyah-3', name:'Siyah 3K', color:0x1a1a1c, stages:3},
+            {id:'siyah-4', name:'Siyah 4K', color:0x1a1a1c, stages:4},
+            {id:'turkuaz-4', name:'Turkuaz 4K', color:0x00a8b5, stages:4}
+        ]
+    },
+    'enerji': {
+        label: 'Enerji', icon: '⚡', prefix: 'OZC-ENJ',
+        maxPressure: 300, maxStroke: 8000,
+        variants: [
+            {id:'sari-ball', name:'Sarı Top', color:0xd9a52a, capColor:0xd9a52a, portType:'steel'},
+            {id:'yesil-ball', name:'Yeşil Top', color:0x8fce00, capColor:0x8fce00, portType:'steel'},
+            {id:'krom-ball', name:'Krom Top', color:0xc8cdd2, capColor:0x1a1a1c, portType:'steel'}
+        ]
+    }
+};
+
+const rodDatabase = {
+    40:[22,28], 50:[28,36], 63:[36,45], 80:[45,56],
+    100:[56,70], 125:[70,90], 160:[90,110], 200:[110,140],
+    250:[140,180], 320:[180,220], 400:[220,280], 500:[280,360]
+};
+
+const E_STEEL = 210000;
+const STANDARD_PISTON_LEN = 40;
+const STANDARD_PISTON_OFFSET = 6;
+
+const KASTAS_PARTS = {
+    piston: {
+        'K18': { code: 'K18', name: 'K18 Piston Keçesi (PU)', color: 0x0066b3 },
+        'K16': { code: 'K16', name: 'K16 PTFE Piston Keçesi', color: 0x8b6f47 },
+        'K01': { code: 'K01', name: 'K01 Kompakt Piston Keçesi', color: 0x008c7e }
+    },
+    rod: {
+        'K22': { code: 'K22', name: 'K22 Boğaz Keçesi (PU)', color: 0x0088cc },
+        'K21': { code: 'K21', name: 'K21 PTFE Boğaz Keçesi', color: 0xa68a64 },
+        'K33': { code: 'K33', name: 'K33 Boğaz Keçesi (PU)', color: 0x0066b3 }
+    },
+    wiper: {
+        'K06': { code: 'K06', name: 'K06 Toz Keçesi (PU)', color: 0x00a896 },
+        'K07': { code: 'K07', name: 'K07 Metal Kılıflı Toz Keçesi', color: 0x0066b3 },
+        'K06-NBR': { code: 'K06-NBR', name: 'K06 Toz Keçesi (NBR)', color: 0x1a1a1c }
+    },
+    guide: {
+        'K69': { code: 'K69', name: 'K69 Yataklama Bandı (POM)', color: 0x2b2d42 },
+        'K65': { code: 'K65', name: 'K65 Fenolik Yataklama', color: 0x5c4033 }
+    }
+};
+
+function getSelectedSeals(){
+    return {
+        piston: KASTAS_PARTS.piston[params.sealPiston] || KASTAS_PARTS.piston['K18'],
+        rod:    KASTAS_PARTS.rod[params.sealRod]       || KASTAS_PARTS.rod['K22'],
+        wiper:  KASTAS_PARTS.wiper[params.sealWiper]   || KASTAS_PARTS.wiper['K06'],
+        guide:  KASTAS_PARTS.guide[params.sealGuide]   || KASTAS_PARTS.guide['K69']
+    };
+}
+
+let params = {
+    category: 'is-makinesi', variantIndex: 0,
+    bore: 100, rod: 56, stroke: 800,
+    pressure: 250, speed: 100,
+    mode: 'solid',
+    sealKit: 'std-pu',
+    sealPiston: 'K18', sealRod: 'K22', sealWiper: 'K06', sealGuide: 'K69'
+};
+
+let scene, camera, renderer, controls;
+let cylinderGroup, rodGroup;
+let telescopicStageGroups = [];
+let oilChamberRear, oilChamberFront, oilFlowParticles;
+let isAnimating=false, animDirection=1, animOffset=0;
+let chartForcePressure=null, chartBoreCompare=null, gaugeSafety=null, gaugeCapacity=null;
+let updateTimer = null, resizeFitTimer = null;
+let threeInitFailed = false;
+
+/* ====== Kütüphane yükleyiciler (yedek CDN destekli) ====== */
+const loadedScripts = {};
+function loadScript(src){
+    if(loadedScripts[src]) return loadedScripts[src];
+    loadedScripts[src] = new Promise((resolve, reject)=>{
+        const s = document.createElement('script');
+        s.src = src; s.async = true;
+        s.onload = ()=>resolve(src);
+        s.onerror = ()=>{ delete loadedScripts[src]; reject(new Error('Yüklenemedi: '+src)); };
+        document.head.appendChild(s);
+    });
+    return loadedScripts[src];
+}
+async function loadScriptWithFallback(urls){
+    let lastErr;
+    for(const u of urls){
+        try{ return await loadScript(u); }catch(e){ lastErr = e; }
+    }
+    throw lastErr || new Error('Script yüklenemedi');
+}
+
+function currentVariant(){ return CATEGORIES[params.category].variants[params.variantIndex]; }
+function currentCategory(){ return CATEGORIES[params.category]; }
+
+/* ============================================================
+   3D MOTOR
+   ============================================================ */
+function createEnvironment(renderer){
+    const c = document.createElement('canvas'); c.width=2048; c.height=1024;
+    const ctx = c.getContext('2d');
+    const grad = ctx.createLinearGradient(0,0,0,1024);
+    grad.addColorStop(0,'#0a1020'); grad.addColorStop(0.3,'#1a2436');
+    grad.addColorStop(0.5,'#5a6678'); grad.addColorStop(0.7,'#1a1f2a');
+    grad.addColorStop(1,'#050810');
+    ctx.fillStyle=grad; ctx.fillRect(0,0,2048,1024);
+    let rg = ctx.createRadialGradient(420,260,0,420,260,320);
+    rg.addColorStop(0,'rgba(255,255,255,1.0)'); rg.addColorStop(0.3,'rgba(255,252,248,0.85)');
+    rg.addColorStop(0.7,'rgba(255,250,240,0.3)'); rg.addColorStop(1,'rgba(255,255,255,0)');
+    ctx.fillStyle=rg; ctx.fillRect(0,0,2048,1024);
+    rg = ctx.createRadialGradient(1580,220,0,1580,220,280);
+    rg.addColorStop(0,'rgba(220,235,255,0.9)'); rg.addColorStop(0.4,'rgba(190,215,255,0.5)');
+    rg.addColorStop(1,'rgba(200,220,255,0)');
+    ctx.fillStyle=rg; ctx.fillRect(0,0,2048,1024);
+    const tex = new THREE.CanvasTexture(c);
+    tex.mapping = THREE.EquirectangularReflectionMapping;
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    pmrem.compileEquirectangularShader();
+    const env = pmrem.fromEquirectangular(tex).texture;
+    pmrem.dispose(); tex.dispose();
+    return env;
+}
+
+function init3D(){
+    if(renderer) return;
+    if(!window.THREE) throw new Error('THREE yüklenemedi');
+    if(!THREE.OrbitControls) throw new Error('OrbitControls yüklenemedi');
+    const container = document.getElementById('viewport-3d');
+    const w = container.clientWidth || 360;
+    const h = container.clientHeight || 240;
+    const isMobile = window.innerWidth <= 900;
+
+    scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0a0d12);
+    scene.fog = new THREE.Fog(0x0a0d12, 8000, 22000);
+    camera = new THREE.PerspectiveCamera(38, w/h, 1, 30000);
+    camera.position.set(700, 450, 800);
+
+    renderer = new THREE.WebGLRenderer({antialias:true, alpha:false, powerPreference:'high-performance'});
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 2 : 3));
+    renderer.setSize(w, h);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.outputEncoding = THREE.sRGBEncoding;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+    container.innerHTML = '';
+    container.appendChild(renderer.domElement);
+
+    try{ scene.environment = createEnvironment(renderer); }catch(e){ console.warn(e); }
+
+    controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true; controls.dampingFactor = 0.08;
+    controls.target.set(0, 0, 0);
+    controls.minDistance = 80; controls.maxDistance = 25000;
+
+    scene.add(new THREE.AmbientLight(0xffffff, 0.55));
+    const keyLight = new THREE.DirectionalLight(0xfff5e6, 2.8);
+    keyLight.position.set(800, 1200, 600);
+    keyLight.castShadow = true;
+    const sm = isMobile ? 1024 : 2048;
+    keyLight.shadow.mapSize.set(sm, sm);
+    keyLight.shadow.camera.near = 1; keyLight.shadow.camera.far = 5000;
+    keyLight.shadow.camera.left = -1800; keyLight.shadow.camera.right = 1800;
+    keyLight.shadow.camera.top = 1800; keyLight.shadow.camera.bottom = -1800;
+    keyLight.shadow.bias = -0.0004;
+    scene.add(keyLight);
+    scene.add(new THREE.DirectionalLight(0xaaccff, 1.3).translateX(-700).translateY(500).translateZ(-400));
+    scene.add(new THREE.DirectionalLight(0xffddaa, 1.4).translateX(-300).translateY(600).translateZ(-1000));
+    scene.add(new THREE.DirectionalLight(0xffffff, 0.9).translateY(1000));
+
+    const groundMat = new THREE.MeshPhysicalMaterial({color:0x151a24, roughness:0.4, metalness:0.1, clearcoat:0.5});
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(10000,10000), groundMat);
+    ground.rotation.x = -Math.PI/2; ground.position.y = -300; ground.receiveShadow = true;
+    scene.add(ground);
+
+    const grid = new THREE.GridHelper(10000, 250, 0x4a5568, 0x1f2933);
+    grid.position.y = -299; grid.material.transparent = true; grid.material.opacity = 0.35;
+    scene.add(grid);
+
+    cylinderGroup = new THREE.Group();
+    scene.add(cylinderGroup);
+
+    animate();
+}
+
+function animate(){
+    requestAnimationFrame(animate);
+    if(isAnimating && rodGroup){
+        const speed = parseFloat(document.getElementById('anim-speed').value) * 1.5;
+        const maxTravel = (params.category === 'enerji') ? params.stroke * 0.4 : params.stroke * 0.5;
+        animOffset += speed * animDirection;
+        if(animOffset >= maxTravel){ animOffset = maxTravel; animDirection = -1; }
+        else if(animOffset <= 0){ animOffset = 0; animDirection = 1; }
+        if(params.category === 'enerji'){ rodGroup.position.y = animOffset; }
+        else if(params.category !== 'teleskopik'){ rodGroup.position.x = animOffset; }
+    }
+    if(isAnimating && params.category === 'teleskopik' && telescopicStageGroups.length){
+        animateTelescopic(parseFloat(document.getElementById('anim-speed').value) * 1.5);
+    }
+    updateOilChambers();
+    if(controls) controls.update();
+    if(renderer && scene && camera) renderer.render(scene, camera);
+}
+
+function animateTelescopic(speed){
+    const n = telescopicStageGroups.length; if(n === 0) return;
+    const stageLen = params.stroke / n;
+    if(animDirection > 0){
+        let idx = 0;
+        for(idx = 0; idx < n; idx++)
+            if(telescopicStageGroups[idx].userData.offset < stageLen - 0.5) break;
+        if(idx >= n){ animDirection = -1; return; }
+        telescopicStageGroups[idx].userData.offset = Math.min(stageLen, telescopicStageGroups[idx].userData.offset + speed);
+    } else {
+        let idx = n - 1;
+        for(idx = n - 1; idx >= 0; idx--)
+            if(telescopicStageGroups[idx].userData.offset > 0.5) break;
+        if(idx < 0){ animDirection = 1; return; }
+        telescopicStageGroups[idx].userData.offset = Math.max(0, telescopicStageGroups[idx].userData.offset - speed);
+    }
+    let cumulative = 0;
+    for(let i = 0; i < n; i++){
+        cumulative += telescopicStageGroups[i].userData.offset;
+        telescopicStageGroups[i].position.x = telescopicStageGroups[i].userData.baseX + cumulative;
+    }
+}
+
+function makeKastasMat(color){
+    return new THREE.MeshPhysicalMaterial({color:color, metalness:0.05, roughness:0.45, clearcoat:0.35, clearcoatRoughness:0.25});
+}
+
+function createOilFlowParticles(count, boreR, length, isVertical){
+    const geo = new THREE.BufferGeometry();
+    const pos = new Float32Array(count * 3);
+    const speeds = new Float32Array(count);
+    for(let i=0; i<count; i++){
+        const r = Math.sqrt(Math.random()) * (boreR * 0.82);
+        const a = Math.random() * Math.PI * 2;
+        const t = (Math.random() - 0.5) * length;
+        if(isVertical){ pos[i*3]=Math.cos(a)*r; pos[i*3+1]=t; pos[i*3+2]=Math.sin(a)*r; }
+        else { pos[i*3]=t; pos[i*3+1]=Math.cos(a)*r; pos[i*3+2]=Math.sin(a)*r; }
+        speeds[i] = 0.6 + Math.random() * 0.9;
+    }
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    geo.userData = { speeds, boreR, length, isVertical };
+    const mat = new THREE.PointsMaterial({color:0xffd166, size:Math.max(3, boreR*0.14), transparent:true, opacity:0.92, depthWrite:false});
+    const pts = new THREE.Points(geo, mat); pts.renderOrder = 3;
+    return pts;
+}
+
+function updateOilChambers(){
+    if(!window.THREE || (!oilChamberRear && !oilChamberFront && !oilFlowParticles)) return;
+    const show = (params.mode === 'cutaway');
+    if(oilChamberRear) oilChamberRear.visible = show;
+    if(oilChamberFront) oilChamberFront.visible = show;
+    if(oilFlowParticles) oilFlowParticles.visible = show;
+    if(!show) return;
+    if(oilFlowParticles && oilFlowParticles.geometry){
+        const posAttr = oilFlowParticles.geometry.getAttribute('position');
+        const udP = oilFlowParticles.geometry.userData;
+        const dir = isAnimating ? animDirection : 1;
+        const flowSpeed = (params.speed / 100) * 2.2 * dir;
+        const halfLen = udP.length / 2;
+        for(let i=0; i<posAttr.count; i++){
+            const idx = udP.isVertical ? 1 : 0;
+            let v = posAttr.array[i*3 + idx] + flowSpeed * udP.speeds[i];
+            if(v > halfLen) v = -halfLen; else if(v < -halfLen) v = halfLen;
+            posAttr.array[i*3 + idx] = v;
+        }
+        posAttr.needsUpdate = true;
+    }
+    if(!oilChamberRear) return;
+    const ud = oilChamberRear.userData || {};
+    if(params.category === 'teleskopik'){
+        const stageLen = ud.stageLen || (params.stroke / 3);
+        const baseHalfL = stageLen / 2;
+        const firstOffset = (telescopicStageGroups.length > 0) ? telescopicStageGroups[0].userData.offset : 0;
+        const rearLen = Math.max(2, 12 + firstOffset);
+        oilChamberRear.scale.x = rearLen;
+        oilChamberRear.position.x = -baseHalfL + rearLen/2;
+        return;
+    }
+    if(params.category === 'enerji' || ud.orientation === 'vertical'){
+        const { bodyBottom, bodyTop, pistonLen, initialExposure } = ud;
+        const ry = (rodGroup ? rodGroup.position.y : 0);
+        const pistonBottom = bodyBottom + initialExposure + ry;
+        const pistonTop = pistonBottom + pistonLen;
+        const rearLen = Math.max(0.5, pistonBottom - bodyBottom);
+        oilChamberRear.scale.y = rearLen;
+        oilChamberRear.position.set(0, bodyBottom + rearLen/2, 0);
+        if(oilChamberFront){
+            const frontLen = Math.max(0.5, bodyTop - pistonTop);
+            oilChamberFront.scale.y = frontLen;
+            oilChamberFront.position.set(0, pistonTop + frontLen/2, 0);
+        }
+        return;
+    }
+    const halfL = params.stroke / 2;
+    const pistonLen = STANDARD_PISTON_LEN;
+    const basePistonX = -halfL + pistonLen/2 + STANDARD_PISTON_OFFSET;
+    const px = basePistonX + (rodGroup ? rodGroup.position.x : 0);
+    const rearStart = -halfL, rearEnd = px - pistonLen/2;
+    const rearLen = Math.max(0.5, rearEnd - rearStart);
+    oilChamberRear.scale.x = rearLen;
+    oilChamberRear.position.x = rearStart + rearLen/2;
+    if(oilChamberFront){
+        const frontStart = px + pistonLen/2, frontEnd = halfL;
+        const frontLen = Math.max(0.5, frontEnd - frontStart);
+        oilChamberFront.scale.x = frontLen;
+        oilChamberFront.position.x = frontStart + frontLen/2;
+    }
+}
+
+function applyStrokePosition(ratio){
+    if(!window.THREE) return;
+    const r = Math.max(0, Math.min(1, ratio));
+    if(params.category === 'enerji' && rodGroup){ rodGroup.position.y = params.stroke * 0.4 * r; }
+    else if(params.category === 'teleskopik' && telescopicStageGroups.length){
+        const n = telescopicStageGroups.length;
+        const stageLen = params.stroke / n;
+        let rem = params.stroke * r, cumulative = 0;
+        for(let i = 0; i < n; i++){
+            const off = Math.max(0, Math.min(stageLen, rem));
+            rem -= off; cumulative += off;
+            telescopicStageGroups[i].userData.offset = off;
+            telescopicStageGroups[i].position.x = telescopicStageGroups[i].userData.baseX + cumulative;
+        }
+    } else if(rodGroup){ rodGroup.position.x = params.stroke * 0.5 * r; }
+    updateOilChambers();
+}
+
+function onManualStrokeChange(val){
+    const pct = parseFloat(val) || 0;
+    document.getElementById('manual-stroke-label').textContent = Math.round(pct) + '%';
+    if(isAnimating) return;
+    applyStrokePosition(pct / 100);
+}
+
+function getFitDistanceForDir(size, dirUnit){
+    const vFov = camera.fov * Math.PI / 180;
+    const aspect = camera.aspect || 1;
+    const hFov = 2 * Math.atan(Math.tan(vFov/2) * aspect);
+    const upRef = Math.abs(dirUnit.y) > 0.95 ? new THREE.Vector3(0,0,1) : new THREE.Vector3(0,1,0);
+    const right = new THREE.Vector3().crossVectors(upRef, dirUnit).normalize();
+    if(right.lengthSq() < 0.0001) right.set(1,0,0);
+    const up = new THREE.Vector3().crossVectors(dirUnit, right).normalize();
+    const half = size.clone().multiplyScalar(0.5);
+    const projW = 2*(Math.abs(right.x)*half.x + Math.abs(right.y)*half.y + Math.abs(right.z)*half.z);
+    const projH = 2*(Math.abs(up.x)*half.x + Math.abs(up.y)*half.y + Math.abs(up.z)*half.z);
+    const distW = (projW * 0.55) / Math.tan(hFov/2);
+    const distH = (projH * 0.55) / Math.tan(vFov/2);
+    return Math.max(distW, distH, 180) * 1.15;
+}
+
+function fitCameraToModel(preserveDir){
+    if(!window.THREE || !cylinderGroup || !camera || !controls) return;
+    const box = new THREE.Box3().setFromObject(cylinderGroup);
+    if(box.isEmpty()) return;
+    const center = box.getCenter(new THREE.Vector3());
+    const size = box.getSize(new THREE.Vector3());
+    let dir;
+    if(preserveDir !== false && camera.position.distanceToSquared(controls.target) > 1){
+        dir = camera.position.clone().sub(controls.target).normalize();
+    } else {
+        dir = (params.category === 'enerji')
+            ? new THREE.Vector3(0.75, 0.45, 0.85).normalize()
+            : new THREE.Vector3(0.55, 0.35, 0.85).normalize();
+    }
+    const dist = getFitDistanceForDir(size, dir);
+    controls.target.copy(center);
+    camera.position.copy(center).add(dir.multiplyScalar(dist));
+    controls.update();
+}
+
+function setCameraView(view){
+    if(!window.THREE || !cylinderGroup || !camera || !controls) return;
+    const box = new THREE.Box3().setFromObject(cylinderGroup);
+    if(box.isEmpty()) return;
+    const center = box.getCenter(new THREE.Vector3());
+    const size = box.getSize(new THREE.Vector3());
+    let dir;
+    if(view === 'front') dir = new THREE.Vector3(0,0,1);
+    else if(view === 'top') dir = new THREE.Vector3(0,1,0.001).normalize();
+    else dir = (params.category === 'enerji')
+        ? new THREE.Vector3(0.75,0.45,0.85).normalize()
+        : new THREE.Vector3(0.55,0.35,0.85).normalize();
+    const dist = getFitDistanceForDir(size, dir);
+    controls.target.copy(center);
+    camera.position.copy(center).add(dir.multiplyScalar(dist));
+    controls.update();
+}
+
+function toggleAnimation(){
+    if(!window.THREE || !cylinderGroup || (!rodGroup && params.category !== 'teleskopik')){
+        alert('3D animasyon için 3D görünümün yüklenmiş olması gerekir.');
+        return;
+    }
+    isAnimating = !isAnimating;
+    const btn = document.getElementById('btn-toggle-anim');
+    btn.textContent = isAnimating ? "Animasyonu Durdur" : "Piston Hareketini Başlat";
+    btn.style.background = isAnimating ? "#e53e3e" : "var(--accent-green)";
+    if(!isAnimating){
+        const slider = document.getElementById('manual-stroke-pos');
+        if(slider){ slider.value = 0; document.getElementById('manual-stroke-label').textContent = '0%'; }
+        if(rodGroup){ rodGroup.position.x = 0; rodGroup.position.y = 0; }
+        animOffset = 0; animDirection = 1;
+        telescopicStageGroups.forEach(s => { s.userData.offset = 0; s.position.x = s.userData.baseX; });
+    }
+}
+
+function onWindowResize(){
+    const c = document.getElementById('viewport-3d');
+    if(window.THREE && camera && renderer && controls && c && c.clientWidth && c.clientHeight){
+        camera.aspect = c.clientWidth / c.clientHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(c.clientWidth, c.clientHeight);
+    }
+    clearTimeout(resizeFitTimer);
+    resizeFitTimer = setTimeout(function(){
+        if(window.THREE && cylinderGroup && camera && controls){
+            try{ fitCameraToModel(true); }catch(e){}
+        }
+        [gaugeSafety, gaugeCapacity, chartForcePressure, chartBoreCompare].forEach(function(ch){
+            if(ch && typeof ch.resize === 'function'){ try{ ch.resize(); }catch(e){} }
+        });
+        const v2d = document.getElementById('viewport-2d');
+        if(v2d && v2d.style.display !== 'none'){ try{ draw2DCAD(); }catch(e){} }
+    }, 120);
+}
+
+/* ============ MALZEMELER ============ */
+function makePaint(color, ds){ return new THREE.MeshPhysicalMaterial({color, metalness:0.15, roughness:0.35, clearcoat:0.85, clearcoatRoughness:0.15, envMapIntensity:1.0, side: ds?THREE.DoubleSide:THREE.FrontSide}); }
+function makeChrome(ds){ return new THREE.MeshPhysicalMaterial({color:0xf5f6f8, metalness:1.0, roughness:0.03, envMapIntensity:2.2, clearcoat:0.5, side: ds?THREE.DoubleSide:THREE.FrontSide}); }
+function makeGold(ds){ return new THREE.MeshPhysicalMaterial({color:0xd9a52a, metalness:1.0, roughness:0.16, envMapIntensity:1.9, clearcoat:0.5, side: ds?THREE.DoubleSide:THREE.FrontSide}); }
+function makeDarkCap(ds){ return new THREE.MeshPhysicalMaterial({color:0x2a2a2e, metalness:0.85, roughness:0.32, clearcoat:0.7, envMapIntensity:1.3, side: ds?THREE.DoubleSide:THREE.FrontSide}); }
+function makeSteel(ds){ return new THREE.MeshPhysicalMaterial({color:0xa8a8ac, metalness:0.95, roughness:0.22, envMapIntensity:1.6, side: ds?THREE.DoubleSide:THREE.FrontSide}); }
+function makeBolt(ds){ return new THREE.MeshPhysicalMaterial({color:0x4a4a4e, metalness:0.95, roughness:0.28, envMapIntensity:1.4, side: ds?THREE.DoubleSide:THREE.FrontSide}); }
+function makeSeal(ds){ return new THREE.MeshPhysicalMaterial({color:0x0a0a0c, metalness:0.05, roughness:0.92, side: ds?THREE.DoubleSide:THREE.FrontSide}); }
+function makeInnerChrome(ds){ return new THREE.MeshPhysicalMaterial({color:0xd8dce0, metalness:0.95, roughness:0.08, side: ds?THREE.DoubleSide:THREE.FrontSide, envMapIntensity:1.6}); }
+function makePistonChrome(ds){ return new THREE.MeshPhysicalMaterial({color:0xf0f2f5, metalness:1.0, roughness:0.05, envMapIntensity:2.0, clearcoat:0.5, side: ds?THREE.DoubleSide:THREE.FrontSide}); }
+function makeRedCap(ds){ return new THREE.MeshPhysicalMaterial({color:0xc41e14, metalness:0.4, roughness:0.35, clearcoat:0.85, envMapIntensity:1.3, side: ds?THREE.DoubleSide:THREE.FrontSide}); }
+function makeWhiteCap(ds){ return new THREE.MeshPhysicalMaterial({color:0xf0f0f0, metalness:0.15, roughness:0.40, clearcoat:0.6, envMapIntensity:1.0, side: ds?THREE.DoubleSide:THREE.FrontSide}); }
+
+function getTheta(){ const isCutaway = (params.mode === 'cutaway'); return { start: -Math.PI/2, length: isCutaway ? Math.PI * 1.5 : Math.PI * 2, isCutaway }; }
+
+/* ============ MONTAJ PARÇALARI ============ */
+function buildClevis(baseR, paintColor){
+    const g = new THREE.Group();
+    const bodyMat = makePaint(paintColor, false);
+    const goldMat = makeGold(false);
+    const forkSpan = baseR * 2.0, forkThk = baseR * 0.55, forkArmLen = baseR * 2.2, forkHeight = baseR * 1.5;
+    const holeR = baseR * 0.7, holeCX = forkArmLen - baseR * 1.0;
+    const baseLen = baseR * 0.8, baseR2 = baseR * 1.3;
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(baseR2, baseR2*0.9, baseLen, 40), bodyMat);
+    base.rotation.z = -Math.PI/2; base.position.x = baseLen/2;
+    base.castShadow = true; base.receiveShadow = true; g.add(base);
+    [1,-1].forEach(signZ => {
+        const zPos = signZ * (forkSpan/2 - forkThk/2);
+        const shape = new THREE.Shape();
+        const roundR = forkHeight/2, straightLen = forkArmLen - roundR;
+        shape.moveTo(0, -roundR); shape.lineTo(straightLen, -roundR);
+        shape.absarc(straightLen, 0, roundR, -Math.PI/2, Math.PI/2, false);
+        shape.lineTo(0, roundR); shape.lineTo(0, -roundR);
+        const holePath = new THREE.Path(); holePath.absarc(holeCX, 0, holeR, 0, Math.PI*2, true);
+        shape.holes.push(holePath);
+        const geo = new THREE.ExtrudeGeometry(shape, {depth:forkThk, bevelEnabled:true, bevelThickness:forkThk*0.10, bevelSize:forkThk*0.10, bevelSegments:3, curveSegments:32, steps:1});
+        geo.translate(0, 0, -forkThk/2);
+        const arm = new THREE.Mesh(geo, bodyMat); arm.position.set(baseLen, 0, zPos);
+        arm.castShadow = true; arm.receiveShadow = true; g.add(arm);
+        const boreTube = new THREE.Mesh(new THREE.CylinderGeometry(holeR, holeR, forkThk+0.3, 32, 1, true), goldMat);
+        boreTube.rotation.x = Math.PI/2; boreTube.position.set(baseLen + holeCX, 0, zPos); g.add(boreTube);
+        [1,-1].forEach(sf => {
+            const ring = new THREE.Mesh(new THREE.TorusGeometry(holeR+0.15, holeR*0.14, 10, 32), goldMat);
+            ring.position.set(baseLen + holeCX, 0, zPos + sf*(forkThk/2 + 0.05)); g.add(ring);
+        });
+    });
+    return g;
+}
+
+function buildSpherical(baseR, paintColor){
+    const g = new THREE.Group();
+    const bodyMat = makePaint(paintColor, false), goldMat = makeGold(false);
+    const eyeR = baseR * 1.6, thk = baseR * 1.4, holeR = baseR * 0.75;
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(baseR*1.2, baseR*1.05, baseR*1.2, 32), bodyMat);
+    base.rotation.z = -Math.PI/2; base.position.x = baseR*0.6;
+    base.castShadow = true; base.receiveShadow = true; g.add(base);
+    const eye = new THREE.Mesh(new THREE.CylinderGeometry(eyeR, eyeR, thk, 32), bodyMat);
+    eye.rotation.x = Math.PI/2; eye.position.x = baseR*1.6; eye.castShadow = true; g.add(eye);
+    const boreTube = new THREE.Mesh(new THREE.CylinderGeometry(holeR, holeR, thk+0.4, 24, 1, true), goldMat);
+    boreTube.rotation.x = Math.PI/2; boreTube.position.x = baseR*1.6; g.add(boreTube);
+    return g;
+}
+
+function buildSquareFlange(flangeR, thk, paintColor, boltCount){
+    const g = new THREE.Group();
+    const bodyMat = makePaint(paintColor, false), boltMat = makeBolt(false);
+    const w = flangeR * 2.2, h = flangeR * 2.2, cr = h * 0.15;
+    const shape = new THREE.Shape();
+    shape.moveTo(-w/2 + cr, -h/2); shape.lineTo(w/2 - cr, -h/2);
+    shape.quadraticCurveTo(w/2, -h/2, w/2, -h/2 + cr);
+    shape.lineTo(w/2, h/2 - cr);
+    shape.quadraticCurveTo(w/2, h/2, w/2 - cr, h/2);
+    shape.lineTo(-w/2 + cr, h/2);
+    shape.quadraticCurveTo(-w/2, h/2, -w/2, h/2 - cr);
+    shape.lineTo(-w/2, -h/2 + cr);
+    shape.quadraticCurveTo(-w/2, -h/2, -w/2 + cr, -h/2);
+    const geo = new THREE.ExtrudeGeometry(shape, {depth:thk, bevelEnabled:true, bevelThickness:1.5, bevelSize:1.5, bevelSegments:2, curveSegments:12, steps:1});
+    geo.translate(0, 0, -thk/2); geo.rotateY(Math.PI/2);
+    const flange = new THREE.Mesh(geo, bodyMat);
+    flange.castShadow = true; flange.receiveShadow = true; g.add(flange);
+    const bc = boltCount || 4;
+    for(let i=0; i<bc; i++){
+        const a = (i/bc) * Math.PI*2 + Math.PI/bc;
+        const bolt = new THREE.Mesh(new THREE.CylinderGeometry(flangeR*0.10, flangeR*0.10, thk+4, 6), boltMat);
+        bolt.rotation.z = Math.PI/2;
+        bolt.position.set(0, Math.cos(a)*(h*0.35), Math.sin(a)*(h*0.35)); g.add(bolt);
+    }
+    return g;
+}
+
+function buildTrunnion(boreR, headLen, halfL, paintColor){
+    const g = new THREE.Group();
+    const mat = makePaint(paintColor, false);
+    const trunR = boreR*0.45, trunLen = boreR*1.2, trunX = halfL + headLen*0.5;
+    [1,-1].forEach(s => {
+        const t = new THREE.Mesh(new THREE.CylinderGeometry(trunR, trunR, trunLen, 24), mat);
+        t.rotation.x = Math.PI/2;
+        t.position.set(trunX, 0, s*(boreR + 14 + trunLen/2 - 5));
+        t.castShadow = true; g.add(t);
+    });
+    return g;
+}
+
+function buildTieRods(boreR, tubeOuterR, halfL, capLen, headLen){
+    const g = new THREE.Group();
+    const mat = makeSteel(false), rodR = boreR * 0.10;
+    const totalLen = halfL*2 + capLen + headLen;
+    const boltCircle = tubeOuterR + 8;
+    for(let i=0; i<4; i++){
+        const a = i * Math.PI/2 + Math.PI/4;
+        const rod = new THREE.Mesh(new THREE.CylinderGeometry(rodR, rodR, totalLen, 10), mat);
+        rod.rotation.z = -Math.PI/2;
+        rod.position.set(0, Math.cos(a)*boltCircle, Math.sin(a)*boltCircle);
+        rod.castShadow = true; g.add(rod);
+        [-(halfL+capLen/2), (halfL+headLen/2)].forEach(px => {
+            const nut = new THREE.Mesh(new THREE.CylinderGeometry(rodR*2.2, rodR*2.2, rodR*2, 6), makeBolt(false));
+            nut.rotation.z = Math.PI/2;
+            nut.position.set(px, Math.cos(a)*boltCircle, Math.sin(a)*boltCircle); g.add(nut);
+        });
+    }
+    return g;
+}
+
+function buildPortCap(portR, type){
+    const g = new THREE.Group();
+    let mat;
+    if(type === 'gold') mat = makeGold(false);
+    else if(type === 'red-cap' || type === 'red') mat = makeRedCap(false);
+    else if(type === 'white') mat = makeWhiteCap(false);
+    else if(type === 'steel') mat = makeSteel(false);
+    else mat = makeDarkCap(false);
+    const baseR = portR * 1.0, baseH = portR * 0.4;
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(baseR, baseR, baseH, 20), mat);
+    base.position.y = baseH/2; base.castShadow = true; g.add(base);
+    if(type === 'red-cap'){
+        const bodyR = portR * 1.15, bodyH = portR * 1.0;
+        const body = new THREE.Mesh(new THREE.CylinderGeometry(bodyR, bodyR, bodyH, 20), mat);
+        body.position.y = baseH + bodyH/2; body.castShadow = true; g.add(body);
+        const dome = new THREE.Mesh(new THREE.SphereGeometry(bodyR, 16, 8, 0, Math.PI*2, 0, Math.PI/2), mat);
+        dome.position.y = baseH + bodyH; dome.scale.y = 0.55; g.add(dome);
+    } else if(type === 'gold'){
+        const bodyR = portR * 1.1, bodyH = portR * 1.0;
+        const body = new THREE.Mesh(new THREE.CylinderGeometry(bodyR, bodyR, bodyH, 6), mat);
+        body.position.y = baseH + bodyH/2; g.add(body);
+        const dome = new THREE.Mesh(new THREE.SphereGeometry(bodyR, 16, 8, 0, Math.PI*2, 0, Math.PI/2), mat);
+        dome.position.y = baseH + bodyH; dome.scale.y = 0.7; g.add(dome);
+    } else {
+        const body = new THREE.Mesh(new THREE.CylinderGeometry(portR*0.95, portR*0.95, portR*0.8, 16), mat);
+        body.position.y = baseH + portR*0.4; g.add(body);
+    }
+    return g;
+}
+
+function buildBoltRing(boreR, tubeOuterR, headLen, halfL, count){
+    const g = new THREE.Group();
+    const boltMat = makeBolt(false);
+    for(let i=0; i<count; i++){
+        const a = (i/count) * Math.PI * 2;
+        const bolt = new THREE.Mesh(new THREE.CylinderGeometry(3.5, 3.5, 6, 6), boltMat);
+        bolt.rotation.z = Math.PI/2;
+        bolt.position.set(halfL + headLen + 2, Math.cos(a) * (tubeOuterR - 3), Math.sin(a) * (tubeOuterR - 3));
+        g.add(bolt);
+    }
+    return g;
+}
+
+function buildValveBlock(halfL, tubeOuterR){
+    const g = new THREE.Group();
+    const size = tubeOuterR * 1.3;
+    const block = new THREE.Mesh(new THREE.BoxGeometry(size*0.4, size*0.5, size*0.8), makeSteel(false));
+    block.position.set(halfL - 50, tubeOuterR + size*0.25, 0);
+    block.castShadow = true; g.add(block);
+    return g;
+}
+
+function buildSensorBlock(halfL, tubeOuterR){
+    const g = new THREE.Group();
+    const mat = new THREE.MeshPhysicalMaterial({color:0x555558, metalness:0.6, roughness:0.55});
+    const box = new THREE.Mesh(new THREE.BoxGeometry(30, 20, 40), mat);
+    box.position.set(-halfL + 100, tubeOuterR + 12, 0);
+    box.castShadow = true; g.add(box);
+    return g;
+}
+
+function disposeObject3D(obj){
+    if(!obj) return;
+    obj.traverse(o => {
+        if(o.geometry) o.geometry.dispose();
+        if(o.material){
+            const mats = Array.isArray(o.material) ? o.material : [o.material];
+            mats.forEach(m => {
+                if(!m) return;
+                ['map','normalMap','roughnessMap','metalnessMap','emissiveMap','aoMap'].forEach(k => {
+                    if(m[k] && typeof m[k].dispose === 'function') m[k].dispose();
+                });
+                m.dispose();
+            });
+        }
+    });
+}
+
+function addLatheCutCaps(points, theta, material, parent, posX, rotZ){
+    if(!theta.isCutaway) return;
+    const shape = new THREE.Shape(points);
+    const capGeo = new THREE.ShapeGeometry(shape);
+    const capMat = new THREE.MeshPhysicalMaterial({color: material.color ? material.color.clone() : 0x707070, metalness:0.75, roughness:0.35, side:THREE.DoubleSide});
+    [theta.start, theta.start + theta.length].forEach(ang => {
+        const g = new THREE.Group();
+        const m = new THREE.Mesh(capGeo, capMat); m.rotation.z = rotZ;
+        g.add(m); g.rotation.x = ang; g.position.x = posX;
+        parent.add(g);
+    });
+}
+
+function build3DCylinder(){
+    if(!window.THREE || !cylinderGroup) return;
+    while(cylinderGroup.children.length > 0){
+        const c = cylinderGroup.children[0];
+        cylinderGroup.remove(c); disposeObject3D(c);
+    }
+    telescopicStageGroups = []; rodGroup = null;
+    oilChamberRear = null; oilChamberFront = null; oilFlowParticles = null;
+    if(params.category === 'teleskopik') buildTelescopic();
+    else if(params.category === 'enerji') buildEnergy();
+    else buildStandard();
+    if(!isAnimating){
+        const slider = document.getElementById('manual-stroke-pos');
+        if(slider && parseFloat(slider.value) > 0)
+            applyStrokePosition(parseFloat(slider.value) / 100);
+    }
+}
+
+/* ============ STANDART ============ */
+function buildStandard(){
+    const v = currentVariant(), theta = getTheta();
+    const boreR = params.bore / 2, rodR = params.rod / 2;
+    const tubeOuterR = boreR + 14, stroke = params.stroke;
+    const capLen = 40, headLen = 45, halfL = stroke/2;
+    const paintMat = makePaint(v.color, theta.isCutaway);
+    const capMat = makePaint(v.capColor || v.color, theta.isCutaway);
+    const chromeMat = makeChrome(false), innerMat = makeInnerChrome(theta.isCutaway);
+    const boltMat = makeBolt(false);
+
+    const tubePoints = [
+        new THREE.Vector2(boreR, -halfL), new THREE.Vector2(boreR+3, -halfL),
+        new THREE.Vector2(tubeOuterR-3, -halfL), new THREE.Vector2(tubeOuterR, -halfL+3),
+        new THREE.Vector2(tubeOuterR, halfL-3), new THREE.Vector2(tubeOuterR-3, halfL),
+        new THREE.Vector2(boreR+3, halfL), new THREE.Vector2(boreR, halfL),
+        new THREE.Vector2(boreR, -halfL)
+    ];
+    const tubeGeo = new THREE.LatheGeometry(tubePoints, 72, theta.start, theta.length);
+    tubeGeo.rotateZ(-Math.PI/2);
+    const tube = new THREE.Mesh(tubeGeo, paintMat);
+    tube.castShadow = true; tube.receiveShadow = true; cylinderGroup.add(tube);
+
+    const innerGeo = new THREE.CylinderGeometry(boreR, boreR, stroke, 48, 1, true, theta.start, theta.length);
+    const innerMesh = new THREE.Mesh(innerGeo, innerMat);
+    innerMesh.rotation.z = -Math.PI/2; cylinderGroup.add(innerMesh);
+
+    if(theta.isCutaway){
+        const ringGeo = new THREE.RingGeometry(boreR, tubeOuterR, 48, 1, theta.start, theta.length);
+        const ringMat = new THREE.MeshPhysicalMaterial({color:0x707070, metalness:0.9, roughness:0.3, side:THREE.DoubleSide});
+        const r1 = new THREE.Mesh(ringGeo, ringMat); r1.rotation.y = Math.PI/2; r1.position.x = -halfL; cylinderGroup.add(r1);
+        const r2 = new THREE.Mesh(ringGeo, ringMat); r2.rotation.y = Math.PI/2; r2.position.x = halfL; cylinderGroup.add(r2);
+    }
+
+    const capOuterR = tubeOuterR + 5;
+    const backCap = new THREE.Mesh(new THREE.CylinderGeometry(capOuterR, capOuterR, capLen, 48, 1, false, theta.start, theta.length), capMat);
+    backCap.rotation.z = -Math.PI/2; backCap.position.x = -halfL - capLen/2;
+    backCap.castShadow = true; backCap.receiveShadow = true; cylinderGroup.add(backCap);
+
+    const headOuterR = tubeOuterR + 5, headHalf = headLen/2;
+    const headPoints = [
+        new THREE.Vector2(boreR, -headHalf), new THREE.Vector2(boreR+3, -headHalf),
+        new THREE.Vector2(headOuterR-3, -headHalf), new THREE.Vector2(headOuterR, -headHalf+3),
+        new THREE.Vector2(headOuterR, headHalf-3), new THREE.Vector2(headOuterR-3, headHalf),
+        new THREE.Vector2(rodR+6, headHalf), new THREE.Vector2(rodR+6, headHalf-3),
+        new THREE.Vector2(rodR+3, headHalf-3), new THREE.Vector2(rodR, headHalf-3),
+        new THREE.Vector2(rodR, -headHalf+3), new THREE.Vector2(rodR+3, -headHalf+3),
+        new THREE.Vector2(boreR, -headHalf+3), new THREE.Vector2(boreR, -headHalf)
+    ];
+    const headGeo = new THREE.LatheGeometry(headPoints, 72, theta.start, theta.length);
+    headGeo.rotateZ(-Math.PI/2);
+    const head = new THREE.Mesh(headGeo, capMat);
+    head.position.x = halfL + headHalf; head.castShadow = true; head.receiveShadow = true;
+    cylinderGroup.add(head);
+    addLatheCutCaps(headPoints, theta, capMat, cylinderGroup, halfL + headHalf, -Math.PI/2);
+
+    const kSeal = getSelectedSeals();
+    const wiperMat = makeKastasMat(kSeal.wiper.color);
+    const rodSealMat = makeKastasMat(kSeal.rod.color);
+    const pistonSealMat = makeKastasMat(kSeal.piston.color);
+    const guideMat = makeKastasMat(kSeal.guide.color);
+
+    const wiper = new THREE.Mesh(new THREE.TorusGeometry(rodR+2, 1.8, 10, 32, theta.length), wiperMat);
+    wiper.rotation.y = Math.PI/2; wiper.rotation.x = theta.start; wiper.position.x = halfL + headLen - 1;
+    cylinderGroup.add(wiper);
+    const rodSeal = new THREE.Mesh(new THREE.TorusGeometry(rodR+2.5, 2.2, 10, 32, theta.length), rodSealMat);
+    rodSeal.rotation.y = Math.PI/2; rodSeal.rotation.x = theta.start; rodSeal.position.x = halfL + headHalf;
+    cylinderGroup.add(rodSeal);
+
+    if(v.boltRing){
+        const cnt = (typeof v.boltRing === 'number') ? v.boltRing : 6;
+        cylinderGroup.add(buildBoltRing(boreR, tubeOuterR, headLen, halfL, cnt));
+    } else {
+        for(let i=0; i<4; i++){
+            const a = i * Math.PI/2 + Math.PI/4;
+            const bolt = new THREE.Mesh(new THREE.CylinderGeometry(4.5, 4.5, 3, 6), boltMat);
+            bolt.rotation.z = Math.PI/2; bolt.rotation.y = Math.PI/6;
+            bolt.position.set(halfL + headLen + 0.5, Math.cos(a)*(tubeOuterR-3), Math.sin(a)*(tubeOuterR-3));
+            cylinderGroup.add(bolt);
+        }
+    }
+
+    const portR = params.bore <= 40 ? 8 : params.bore <= 80 ? 10 : params.bore <= 160 ? 12 : 15;
+    const portBaseH = 12, port1X = -halfL+40, port2X = halfL-40, portY = tubeOuterR;
+    [port1X, port2X].forEach(px => {
+        const port = new THREE.Mesh(new THREE.CylinderGeometry(portR, portR, portBaseH, 20), makeSteel(false));
+        port.position.set(px, portY + portBaseH/2 - 2, 0); port.castShadow = true; cylinderGroup.add(port);
+        const cap = buildPortCap(portR, v.portType || 'black');
+        cap.position.set(px, portY + portBaseH - 2, 0); cylinderGroup.add(cap);
+    });
+
+    if(v.tieRods) cylinderGroup.add(buildTieRods(boreR, tubeOuterR, halfL, capLen, headLen));
+
+    if(v.rearMount === 'clevis'){
+        const rc = buildClevis(boreR, v.color); rc.rotation.y = Math.PI;
+        rc.position.x = -halfL - capLen; cylinderGroup.add(rc);
+    } else if(v.rearMount === 'spherical'){
+        const rc = buildSpherical(boreR, v.color); rc.rotation.y = Math.PI;
+        rc.position.x = -halfL - capLen; cylinderGroup.add(rc);
+    } else if(v.rearMount === 'square-flange' || v.rearMount === 'square'){
+        const f = buildSquareFlange(tubeOuterR + 10, 25, v.capColor || v.color, 4);
+        f.position.x = -halfL - capLen; cylinderGroup.add(f);
+    } else if(v.rearMount === 'trunnion'){
+        cylinderGroup.add(buildTrunnion(boreR, headLen, halfL, v.color));
+    }
+
+    rodGroup = new THREE.Group();
+    const pistonLen = STANDARD_PISTON_LEN;
+    const pistonCenterX = -halfL + pistonLen/2 + STANDARD_PISTON_OFFSET;
+    const pistonBody = new THREE.Mesh(new THREE.CylinderGeometry(boreR-0.5, boreR-0.5, pistonLen, 48, 1, false, theta.start, theta.length), makePistonChrome(theta.isCutaway));
+    pistonBody.rotation.z = -Math.PI/2; pistonBody.position.x = pistonCenterX;
+    pistonBody.castShadow = true; rodGroup.add(pistonBody);
+
+    const orGeo = new THREE.TorusGeometry(boreR-0.7, 2.5, 12, 48, theta.length);
+    [pistonCenterX - 12, pistonCenterX + 12].forEach((px, idx) => {
+        const or = new THREE.Mesh(orGeo, idx === 0 ? pistonSealMat : guideMat);
+        or.rotation.y = Math.PI/2; or.rotation.x = theta.start; or.position.x = px; rodGroup.add(or);
+    });
+    const centerSeal = new THREE.Mesh(new THREE.TorusGeometry(boreR-0.6, 2.8, 12, 48, theta.length), pistonSealMat);
+    centerSeal.rotation.y = Math.PI/2; centerSeal.rotation.x = theta.start; centerSeal.position.x = pistonCenterX;
+    rodGroup.add(centerSeal);
+
+    const exposedRod = 100, rodFrontTip = halfL + headLen + exposedRod;
+    const rodStartX = pistonCenterX + pistonLen/2, rodLen = rodFrontTip - rodStartX;
+    const rod = new THREE.Mesh(new THREE.CylinderGeometry(rodR, rodR, rodLen, 48), chromeMat);
+    rod.rotation.z = -Math.PI/2; rod.position.x = rodStartX + rodLen/2;
+    rod.castShadow = true; rod.receiveShadow = true; rodGroup.add(rod);
+
+    if(v.frontMount === 'clevis'){
+        const fc = buildClevis(rodR * 1.4, v.color);
+        fc.position.x = rodFrontTip - rodR * 0.3; rodGroup.add(fc);
+    } else if(v.frontMount === 'spherical'){
+        const sp = buildSpherical(rodR * 1.6, v.color);
+        sp.position.x = rodFrontTip - rodR * 0.3; rodGroup.add(sp);
+    } else if(v.frontMount === 'square-flange'){
+        const fl = buildSquareFlange(rodR * 2.5, 18, v.capColor || v.color, 8);
+        fl.position.x = rodFrontTip - 10; rodGroup.add(fl);
+    }
+
+    cylinderGroup.add(rodGroup);
+    if(v.hasValveBlock) cylinderGroup.add(buildValveBlock(halfL, tubeOuterR));
+    if(v.hasSensorBlock) cylinderGroup.add(buildSensorBlock(halfL, tubeOuterR));
+
+    const oilMatIn = new THREE.MeshPhysicalMaterial({color:0xffb703, metalness:0, roughness:0.15, transparent:true, opacity:0.62, emissive:0x7a4f00, emissiveIntensity:0.35, side:THREE.DoubleSide, depthWrite:false});
+    const oilMatOut = new THREE.MeshPhysicalMaterial({color:0xe63946, metalness:0, roughness:0.15, transparent:true, opacity:0.62, emissive:0x6b0f1a, emissiveIntensity:0.35, side:THREE.DoubleSide, depthWrite:false});
+    const chGeo = new THREE.CylinderGeometry(boreR*0.95, boreR*0.95, 1, 48, 1, false);
+    chGeo.rotateZ(-Math.PI/2);
+    oilChamberRear = new THREE.Mesh(chGeo, oilMatIn); oilChamberRear.renderOrder = 2; cylinderGroup.add(oilChamberRear);
+    oilChamberFront = new THREE.Mesh(chGeo.clone(), oilMatOut); oilChamberFront.renderOrder = 2; cylinderGroup.add(oilChamberFront);
+    oilFlowParticles = createOilFlowParticles(90, boreR, stroke * 0.9, false);
+    cylinderGroup.add(oilFlowParticles);
+}
+
+/* ============ TELESKOPİK ============ */
+function buildTelescopic(){
+    const v = currentVariant(), n = v.stages || 3, theta = getTheta();
+    const baseBoreR = params.bore / 2, stageLen = params.stroke / n;
+    const tubeOuterR = baseBoreR + 14, capLen = 40, baseHalfL = stageLen / 2;
+    const paintMat = makePaint(v.color, theta.isCutaway);
+    const chromeMat = makeChrome(false);
+
+    const tubePoints = [
+        new THREE.Vector2(baseBoreR, -baseHalfL), new THREE.Vector2(baseBoreR+3, -baseHalfL),
+        new THREE.Vector2(tubeOuterR-3, -baseHalfL), new THREE.Vector2(tubeOuterR, -baseHalfL+3),
+        new THREE.Vector2(tubeOuterR, baseHalfL-3), new THREE.Vector2(tubeOuterR-3, baseHalfL),
+        new THREE.Vector2(baseBoreR+3, baseHalfL), new THREE.Vector2(baseBoreR, baseHalfL),
+        new THREE.Vector2(baseBoreR, -baseHalfL)
+    ];
+    const tubeGeo = new THREE.LatheGeometry(tubePoints, 72, theta.start, theta.length);
+    tubeGeo.rotateZ(-Math.PI/2);
+    const tube = new THREE.Mesh(tubeGeo, paintMat);
+    tube.castShadow = true; tube.receiveShadow = true; cylinderGroup.add(tube);
+
+    const innerGeo = new THREE.CylinderGeometry(baseBoreR, baseBoreR, stageLen, 48, 1, true, theta.start, theta.length);
+    const innerMesh = new THREE.Mesh(innerGeo, makeInnerChrome(theta.isCutaway));
+    innerMesh.rotation.z = -Math.PI/2; cylinderGroup.add(innerMesh);
+
+    const backCap = new THREE.Mesh(new THREE.CylinderGeometry(tubeOuterR+5, tubeOuterR+5, capLen, 48, 1, false, theta.start, theta.length), makeDarkCap(theta.isCutaway));
+    backCap.rotation.z = -Math.PI/2; backCap.position.x = -baseHalfL - capLen/2;
+    backCap.castShadow = true; cylinderGroup.add(backCap);
+
+    const rearClevis = buildClevis(baseBoreR, v.color);
+    rearClevis.rotation.y = Math.PI; rearClevis.position.x = -baseHalfL - capLen; cylinderGroup.add(rearClevis);
+
+    const portR = params.bore <= 40 ? 8 : params.bore <= 80 ? 10 : 12;
+    [(-baseHalfL + 30), (baseHalfL - 30)].forEach(px => {
+        const port = new THREE.Mesh(new THREE.CylinderGeometry(portR, portR, 12, 20), makeSteel(false));
+        port.position.set(px, tubeOuterR + 4, 0); cylinderGroup.add(port);
+        const cap = buildPortCap(portR, 'black'); cap.position.set(px, tubeOuterR + 10, 0); cylinderGroup.add(cap);
+    });
+
+    const kSeal = getSelectedSeals();
+    const tWiperMat = makeKastasMat(kSeal.wiper.color);
+    const tPistonSealMat = makeKastasMat(kSeal.piston.color);
+
+    telescopicStageGroups = [];
+    for(let i = 0; i < n; i++){
+        const stageRatio = Math.pow(0.85, i);
+        const stageR = baseBoreR * stageRatio * 0.90;
+        const group = new THREE.Group();
+        const stageTube = new THREE.Mesh(new THREE.CylinderGeometry(stageR, stageR, stageLen, 40, 1, false, theta.start, theta.length), makeChrome(theta.isCutaway));
+        stageTube.rotation.z = -Math.PI/2; stageTube.position.x = stageLen/2;
+        stageTube.castShadow = true; stageTube.receiveShadow = true; group.add(stageTube);
+        const sealRing = new THREE.Mesh(new THREE.TorusGeometry(stageR+0.5, stageR*0.10, 8, 24, theta.length), tWiperMat);
+        sealRing.rotation.y = Math.PI/2; sealRing.rotation.x = theta.start; sealRing.position.x = stageLen - stageR*0.3;
+        group.add(sealRing);
+        const piston = new THREE.Mesh(new THREE.CylinderGeometry(stageR-0.5, stageR-0.5, 20, 32, 1, false, theta.start, theta.length), makePistonChrome(theta.isCutaway));
+        piston.rotation.z = -Math.PI/2; piston.position.x = 10; group.add(piston);
+        const pSeal = new THREE.Mesh(new THREE.TorusGeometry(stageR-0.4, Math.max(1.5, stageR*0.08), 8, 24, theta.length), tPistonSealMat);
+        pSeal.rotation.y = Math.PI/2; pSeal.rotation.x = theta.start; pSeal.position.x = 10; group.add(pSeal);
+        const baseX = -baseHalfL + 5;
+        group.userData = { offset: 0, stageIndex: i, baseX };
+        group.position.x = baseX;
+        cylinderGroup.add(group);
+        telescopicStageGroups.push(group);
+    }
+
+    if(telescopicStageGroups.length > 0){
+        const topStage = telescopicStageGroups[telescopicStageGroups.length - 1];
+        const topRodR = baseBoreR * Math.pow(0.85, n-1) * 0.90;
+        const topClevis = buildClevis(topRodR * 1.5, v.color);
+        topClevis.position.x = stageLen; topStage.add(topClevis);
+    }
+
+    const oilMat = new THREE.MeshPhysicalMaterial({color:0xd4901a, metalness:0, roughness:0.15, transparent:true, opacity:0.55, emissive:0x6a3a00, emissiveIntensity:0.3, side:THREE.DoubleSide, depthWrite:false});
+    const chGeo = new THREE.CylinderGeometry(baseBoreR*0.92, baseBoreR*0.92, 1, 40, 1, false);
+    chGeo.rotateZ(-Math.PI/2);
+    oilChamberRear = new THREE.Mesh(chGeo, oilMat);
+    oilChamberRear.userData = { stageLen };
+    oilChamberRear.renderOrder = 2; cylinderGroup.add(oilChamberRear);
+    oilFlowParticles = createOilFlowParticles(70, baseBoreR, stageLen * 0.85, false);
+    cylinderGroup.add(oilFlowParticles);
+}
+
+/* ============ ENERJİ ============ */
+function buildEnergy(){
+    const v = currentVariant(), theta = getTheta();
+    const boreR = params.bore / 2, rodR = params.rod / 2;
+    const bodyH = params.stroke, tubeOuterR = boreR + 15;
+    const capLen = 50, baseThk = 30, baseSize = tubeOuterR * 2.8;
+    const pistonLen = 20, initialExposure = 100;
+    const paintMat = makePaint(v.color, theta.isCutaway);
+    const capMat = v.capColor ? makePaint(v.capColor, theta.isCutaway) : makeDarkCap(theta.isCutaway);
+    const chromeMat = makeChrome(false), innerMat = makeInnerChrome(theta.isCutaway), boltMat = makeBolt(false), sealMat = makeSeal(false);
+
+    const baseCenterY = 0, baseTop = baseThk / 2;
+    const bodyBottom = baseTop, bodyCenterY = bodyBottom + bodyH / 2, bodyTop = bodyBottom + bodyH;
+    const capBottom = bodyTop, capCenterY = capBottom + capLen / 2, capTop = capBottom + capLen;
+
+    const base = new THREE.Mesh(new THREE.BoxGeometry(baseSize, baseThk, baseSize), capMat);
+    base.position.y = baseCenterY; base.castShadow = true; base.receiveShadow = true; cylinderGroup.add(base);
+    [[1,1],[1,-1],[-1,1],[-1,-1]].forEach(([sx,sz]) => {
+        const b = new THREE.Mesh(new THREE.CylinderGeometry(4, 4, 6, 6), boltMat);
+        b.position.set(sx*(baseSize/2-14), baseCenterY+baseThk/2+2, sz*(baseSize/2-14));
+        b.castShadow = true; cylinderGroup.add(b);
+    });
+
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(tubeOuterR, tubeOuterR, bodyH, 48, 1, false, theta.start, theta.length), paintMat);
+    body.position.y = bodyCenterY; body.castShadow = true; body.receiveShadow = true; cylinderGroup.add(body);
+    const inner = new THREE.Mesh(new THREE.CylinderGeometry(boreR, boreR, bodyH, 40, 1, true, theta.start, theta.length), innerMat);
+    inner.position.y = bodyCenterY; cylinderGroup.add(inner);
+
+    const topCap = new THREE.Mesh(new THREE.CylinderGeometry(tubeOuterR+4, tubeOuterR+4, capLen, 48, 1, false, theta.start, theta.length), capMat);
+    topCap.position.y = capCenterY; topCap.castShadow = true; topCap.receiveShadow = true; cylinderGroup.add(topCap);
+    for(let i=0; i<12; i++){
+        const a = (i/12) * Math.PI * 2;
+        const bolt = new THREE.Mesh(new THREE.CylinderGeometry(3, 3, 5, 6), boltMat);
+        bolt.position.set(Math.cos(a)*(tubeOuterR+4-8), capTop + 2.5, Math.sin(a)*(tubeOuterR+4-8));
+        bolt.castShadow = true; cylinderGroup.add(bolt);
+    }
+
+    rodGroup = new THREE.Group(); rodGroup.position.set(0, 0, 0);
+    const pistonBottomLocal = bodyBottom + initialExposure;
+    const pistonTopLocal = pistonBottomLocal + pistonLen;
+    const pistonCenterLocal = pistonBottomLocal + pistonLen / 2;
+    const piston = new THREE.Mesh(new THREE.CylinderGeometry(boreR-0.5, boreR-0.5, pistonLen, 40), makePistonChrome(false));
+    piston.position.set(0, pistonCenterLocal, 0); piston.castShadow = true; rodGroup.add(piston);
+    [pistonBottomLocal + 4, pistonTopLocal - 4].forEach(y => {
+        const or = new THREE.Mesh(new THREE.TorusGeometry(boreR-0.7, 2.2, 10, 40), sealMat);
+        or.rotation.x = Math.PI/2; or.position.set(0, y, 0); rodGroup.add(or);
+    });
+
+    const rodBottomLocal = pistonTopLocal, rodTopLocal = capTop + initialExposure;
+    const rodLen = rodTopLocal - rodBottomLocal, rodCenterLocal = rodBottomLocal + rodLen / 2;
+    const rod = new THREE.Mesh(new THREE.CylinderGeometry(rodR, rodR, rodLen, 40), chromeMat);
+    rod.position.set(0, rodCenterLocal, 0); rod.castShadow = true; rod.receiveShadow = true; rodGroup.add(rod);
+
+    const ballR = rodR * 1.8, ballCenterLocal = rodTopLocal + ballR;
+    const ballMat = new THREE.MeshPhysicalMaterial({color:0xf0f2f5, metalness:0.9, roughness:0.08, clearcoat:1.0, envMapIntensity:2.0});
+    const ball = new THREE.Mesh(new THREE.SphereGeometry(ballR, 32, 24), ballMat);
+    ball.position.set(0, ballCenterLocal, 0); ball.castShadow = true; ball.receiveShadow = true; rodGroup.add(ball);
+    cylinderGroup.add(rodGroup);
+
+    const portR = 12;
+    [bodyCenterY - bodyH * 0.25, bodyCenterY + bodyH * 0.25].forEach(py => {
+        const port = new THREE.Mesh(new THREE.CylinderGeometry(portR, portR, 20, 20), makeSteel(false));
+        port.rotation.x = Math.PI/2; port.position.set(0, py, tubeOuterR + 6); port.castShadow = true; cylinderGroup.add(port);
+        const cap = buildPortCap(portR, 'steel');
+        cap.rotation.x = -Math.PI/2; cap.position.set(0, py, tubeOuterR + 20); cylinderGroup.add(cap);
+    });
+
+    const oilMat = new THREE.MeshPhysicalMaterial({color:0xd4901a, metalness:0, roughness:0.15, transparent:true, opacity:0.72, emissive:0x6a3a00, emissiveIntensity:0.35, side:THREE.DoubleSide, depthWrite:false});
+    const chGeo = new THREE.CylinderGeometry(boreR*0.95, boreR*0.95, 1, 48, 1, false);
+    oilChamberRear = new THREE.Mesh(chGeo, oilMat);
+    oilChamberRear.renderOrder = 2;
+    oilChamberRear.userData = { bodyBottom, bodyTop, pistonLen, initialExposure, orientation:'vertical' };
+    cylinderGroup.add(oilChamberRear);
+    oilChamberFront = new THREE.Mesh(chGeo.clone(), oilMat);
+    oilChamberFront.renderOrder = 2;
+    oilChamberFront.userData = { bodyBottom, bodyTop, pistonLen, initialExposure, orientation:'vertical' };
+    cylinderGroup.add(oilChamberFront);
+}
+
+/* ============================================================
+   2D TEKNİK RESİM
+   ============================================================ */
+function draw2DCAD(){
+    const svgEl = document.getElementById('cad-svg');
+    const container = document.getElementById('svg-content');
+    if(!container || !svgEl) return;
+    svgEl.setAttribute('viewBox', '0 0 1100 620');
+    container.innerHTML = '';
+    const v = currentVariant();
+    const bodyColorHex = '#' + (v.color || 0x4a5568).toString(16).padStart(6, '0');
+    let svg = '';
+
+    const dimLine = (x1, y1, x2, y2, label, vertical=false) => {
+        let s = `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#4ed1a1" stroke-width="1.2"/>`;
+        s += `<circle cx="${x1}" cy="${y1}" r="2.5" fill="#4ed1a1"/><circle cx="${x2}" cy="${y2}" r="2.5" fill="#4ed1a1"/>`;
+        if(vertical) s += `<text x="${x1+8}" y="${(y1+y2)/2+4}" fill="#4ed1a1" font-size="11" font-weight="bold">${label}</text>`;
+        else s += `<text x="${(x1+x2)/2}" y="${y1-6}" fill="#4ed1a1" font-size="11" font-weight="bold" text-anchor="middle">${label}</text>`;
+        return s;
+    };
+
+    if(params.category === 'enerji'){
+        const cx = 520, baseY = 510, availH = 340;
+        const totalH = params.stroke + 260;
+        const scale = Math.max(0.05, Math.min(availH/totalH, 1.0));
+        const boreR = (params.bore/2)*scale, rodR = (params.rod/2)*scale;
+        const tubeOR = (params.bore/2+15)*scale, bodyH = params.stroke*scale;
+        const capH = 50*scale, baseThk = Math.max(12, 30*scale);
+        const baseW = tubeOR*2.8, expRod = 100*scale;
+        const ballR = Math.max(10, rodR*1.6);
+
+        svg += `<line x1="${cx}" y1="${baseY+30}" x2="${cx}" y2="${baseY-baseThk-bodyH-capH-expRod-ballR*2-30}" stroke="#e53e3e" stroke-dasharray="12,4,2,4" stroke-width="1.2"/>`;
+        svg += `<rect x="${cx-baseW/2}" y="${baseY-baseThk}" width="${baseW}" height="${baseThk}" fill="${bodyColorHex}" fill-opacity="0.7" stroke="#fff" stroke-width="1.5"/>`;
+        const bodyTop = baseY - baseThk - bodyH;
+        svg += `<rect x="${cx-tubeOR}" y="${bodyTop}" width="${tubeOR-boreR}" height="${bodyH}" fill="url(#hatch-pattern)" stroke="#fff" stroke-width="1.5"/>`;
+        svg += `<rect x="${cx+boreR}" y="${bodyTop}" width="${tubeOR-boreR}" height="${bodyH}" fill="url(#hatch-pattern)" stroke="#fff" stroke-width="1.5"/>`;
+        svg += `<rect x="${cx-tubeOR-4}" y="${bodyTop-capH}" width="${(tubeOR+4)*2}" height="${capH}" fill="${bodyColorHex}" fill-opacity="0.6" stroke="#fff" stroke-width="1.5"/>`;
+        const pisH = Math.max(8, 20*scale);
+        svg += `<rect x="${cx-boreR+1}" y="${baseY-baseThk-pisH-8}" width="${boreR*2-2}" height="${pisH}" fill="#d8dce0" stroke="#fff" stroke-width="1.2"/>`;
+        const rodTop = bodyTop - capH - expRod;
+        svg += `<rect x="${cx-rodR}" y="${rodTop}" width="${rodR*2}" height="${baseY-baseThk-pisH-8-rodTop}" fill="#a0aec0" stroke="#fff" stroke-width="1.5"/>`;
+        svg += `<circle cx="${cx}" cy="${rodTop-ballR}" r="${ballR}" fill="#d9a52a" stroke="#fff" stroke-width="1.5"/>`;
+        svg += dimLine(cx+tubeOR+40, bodyTop, cx+tubeOR+40, baseY-baseThk, `Strok = ${params.stroke} mm`, true);
+        svg += dimLine(cx-tubeOR-40, rodTop-ballR*2, cx-tubeOR-40, baseY, `L0 = ${Math.round(params.stroke+210)} mm`, true);
+        svg += `<text x="${cx}" y="${baseY+45}" fill="#e6edf3" font-size="12" text-anchor="middle">ØBore = ${params.bore} mm | ØMil = ${params.rod} mm</text>`;
+        container.innerHTML = svg;
+        return;
+    }
+
+    if(params.category === 'teleskopik'){
+        const n = v.stages || 3, stageLen = params.stroke / n;
+        const startX = 240, startY = 310, totalW = stageLen + 260;
+        const scale = Math.max(0.08, Math.min(720/totalW, 1.1));
+        const baseBoreR = (params.bore/2)*scale, tubeOR = (params.bore/2+14)*scale;
+        const sLen = stageLen*scale, capW = 40*scale;
+        svg += `<line x1="${startX-140}" y1="${startY}" x2="${startX+sLen+180}" y2="${startY}" stroke="#e53e3e" stroke-dasharray="12,4,2,4" stroke-width="1.2"/>`;
+        svg += `<rect x="${startX}" y="${startY-tubeOR}" width="${sLen}" height="${tubeOR-baseBoreR}" fill="url(#hatch-pattern)" stroke="#fff" stroke-width="1.5"/>`;
+        svg += `<rect x="${startX}" y="${startY+baseBoreR}" width="${sLen}" height="${tubeOR-baseBoreR}" fill="url(#hatch-pattern)" stroke="#fff" stroke-width="1.5"/>`;
+        svg += `<rect x="${startX-capW}" y="${startY-tubeOR-4}" width="${capW}" height="${(tubeOR+4)*2}" fill="${bodyColorHex}" fill-opacity="0.65" stroke="#fff" stroke-width="1.5"/>`;
+        for(let i=0; i<n; i++){
+            const sr = baseBoreR * Math.pow(0.85, i) * 0.90;
+            const sx = startX + 4 + i*6;
+            svg += `<rect x="${sx}" y="${startY-sr}" width="${sLen - i*4}" height="${sr*2}" fill="#a0aec0" fill-opacity="0.28" stroke="#e2e8f0" stroke-width="1.3"/>`;
+        }
+        svg += `<circle cx="${startX-capW-14}" cy="${startY}" r="${Math.max(8, baseBoreR*0.45)}" fill="#d9a52a" stroke="#fff" stroke-width="1.3"/>`;
+        svg += `<circle cx="${startX+sLen+16}" cy="${startY}" r="${Math.max(7, baseBoreR*0.35)}" fill="#d9a52a" stroke="#fff" stroke-width="1.3"/>`;
+        svg += dimLine(startX, startY-tubeOR-45, startX+sLen, startY-tubeOR-45, `Kademe Boyu = ${Math.round(stageLen)} mm (${n} Kademe)`);
+        svg += dimLine(startX-capW, startY+tubeOR+45, startX+sLen, startY+tubeOR+45, `Toplam Strok = ${params.stroke} mm | ØBore = ${params.bore} mm`);
+        container.innerHTML = svg;
+        return;
+    }
+
+    const startX = 240, startY = 310;
+    const totalW = params.stroke + 550;
+    let scale = Math.max(0.06, Math.min(760/totalW, 1.15));
+    const boreR = (params.bore/2)*scale, rodR = (params.rod/2)*scale;
+    const tubeOR = (params.bore/2+14)*scale, stroke = params.stroke*scale;
+    const capW = Math.max(14, 40*scale), headW = Math.max(16, 45*scale), pistonW = Math.max(14, 40*scale);
+    const exposedRod = Math.max(30, 100*scale);
+    const forkSpan = Math.max(16, rodR*2.0), forkArmLen = Math.max(20, rodR*2.2);
+
+    svg += `<line x1="${startX-160}" y1="${startY}" x2="${startX+stroke+headW+exposedRod+forkArmLen+140}" y2="${startY}" stroke="#e53e3e" stroke-dasharray="12,4,2,4" stroke-width="1.2"/>`;
+    svg += `<rect x="${startX}" y="${startY-tubeOR}" width="${stroke}" height="${tubeOR-boreR}" fill="url(#hatch-pattern)" stroke="#fff" stroke-width="1.5"/>`;
+    svg += `<rect x="${startX}" y="${startY+boreR}" width="${stroke}" height="${tubeOR-boreR}" fill="url(#hatch-pattern)" stroke="#fff" stroke-width="1.5"/>`;
+    svg += `<rect x="${startX-capW}" y="${startY-tubeOR-5}" width="${capW}" height="${(tubeOR+5)*2}" fill="${bodyColorHex}" fill-opacity="0.6" stroke="#fff" stroke-width="1.5"/>`;
+    svg += `<rect x="${startX+stroke}" y="${startY-tubeOR-5}" width="${headW}" height="${(tubeOR+5)*2}" fill="${bodyColorHex}" fill-opacity="0.6" stroke="#fff" stroke-width="1.5"/>`;
+
+    if(v.tieRods){
+        const trY = tubeOR + 8;
+        svg += `<line x1="${startX-capW-6}" y1="${startY-trY}" x2="${startX+stroke+headW+6}" y2="${startY-trY}" stroke="#cbd5e0" stroke-width="3"/>`;
+        svg += `<line x1="${startX-capW-6}" y1="${startY+trY}" x2="${startX+stroke+headW+6}" y2="${startY+trY}" stroke="#cbd5e0" stroke-width="3"/>`;
+    }
+    if(v.hasValveBlock) svg += `<rect x="${startX+stroke*0.4}" y="${startY-tubeOR-22}" width="36" height="18" fill="#4a5568" stroke="#fff" stroke-width="1.2"/>`;
+    if(v.hasSensorBlock) svg += `<rect x="${startX+stroke*0.65}" y="${startY-tubeOR-16}" width="22" height="12" fill="#e53e3e" stroke="#fff" stroke-width="1.2"/>`;
+
+    if(v.rearMount === 'square' || v.rearMount === 'square-flange'){
+        svg += `<rect x="${startX-capW-14}" y="${startY-tubeOR-14}" width="14" height="${(tubeOR+14)*2}" fill="${bodyColorHex}" stroke="#fff" stroke-width="1.5"/>`;
+    } else if(v.rearMount === 'trunnion'){
+        svg += `<rect x="${startX+stroke*0.5-10}" y="${startY-tubeOR-18}" width="20" height="${(tubeOR+18)*2}" fill="none" stroke="#d9a52a" stroke-width="2"/>`;
+    } else if(v.rearMount === 'spherical'){
+        svg += `<circle cx="${startX-capW-forkArmLen*0.5}" cy="${startY}" r="${Math.max(10, boreR*0.6)}" fill="${bodyColorHex}" stroke="#fff" stroke-width="1.5"/>`;
+        svg += `<circle cx="${startX-capW-forkArmLen*0.5}" cy="${startY}" r="${Math.max(5, rodR*0.55)}" fill="#d9a52a" stroke="#fff" stroke-width="1"/>`;
+    } else {
+        const rearForkX = startX - capW - forkArmLen;
+        svg += `<rect x="${rearForkX}" y="${startY-forkSpan/2}" width="${forkArmLen}" height="${forkSpan}" fill="${bodyColorHex}" stroke="#fff" stroke-width="1.5"/>`;
+        svg += `<circle cx="${rearForkX+forkArmLen*0.4}" cy="${startY}" r="${Math.max(5, rodR*0.65)}" fill="#d9a52a" stroke="#fff" stroke-width="1"/>`;
+    }
+
+    const pistonX = startX + 6*scale;
+    svg += `<rect x="${pistonX}" y="${startY-boreR+1}" width="${pistonW}" height="${boreR*2-2}" fill="#d8dce0" stroke="#fff" stroke-width="1.5"/>`;
+    const rodStartX = pistonX + pistonW;
+    const rodEndX = startX + stroke + headW + exposedRod;
+    svg += `<rect x="${rodStartX}" y="${startY-rodR}" width="${rodEndX-rodStartX}" height="${rodR*2}" fill="#a0aec0" stroke="#fff" stroke-width="1.5"/>`;
+
+    if(v.frontMount === 'clevis'){
+        svg += `<rect x="${rodEndX}" y="${startY-rodR*1.2}" width="${forkArmLen}" height="${rodR*2.4}" fill="${bodyColorHex}" stroke="#fff" stroke-width="1.5"/>`;
+        svg += `<circle cx="${rodEndX+forkArmLen*0.75}" cy="${startY}" r="${Math.max(4, rodR*0.5)}" fill="#d9a52a" stroke="#fff" stroke-width="1"/>`;
+    } else if(v.frontMount === 'spherical'){
+        svg += `<circle cx="${rodEndX+rodR}" cy="${startY}" r="${Math.max(8, rodR*1.1)}" fill="${bodyColorHex}" stroke="#fff" stroke-width="1.5"/>`;
+        svg += `<circle cx="${rodEndX+rodR}" cy="${startY}" r="${Math.max(3, rodR*0.4)}" fill="#d9a52a" stroke="#fff"/>`;
+    } else if(v.frontMount === 'square-flange'){
+        svg += `<rect x="${rodEndX}" y="${startY-rodR*2.5}" width="14" height="${rodR*5}" fill="${bodyColorHex}" stroke="#fff" stroke-width="1.5"/>`;
+    }
+
+    svg += dimLine(startX, startY+tubeOR+45, startX+stroke, startY+tubeOR+45, `Strok = ${params.stroke} mm`);
+    svg += dimLine(startX-capW, startY-tubeOR-45, startX+stroke+headW, startY-tubeOR-45, `Gövde = ${Math.round(params.stroke+85)} mm`);
+    svg += `<text x="${startX+stroke/2}" y="${startY+tubeOR+75}" fill="#e6edf3" font-size="12" text-anchor="middle">ØBore = ${params.bore} mm | ØMil = ${params.rod} mm | p = ${params.pressure} bar</text>`;
+
+    container.innerHTML = svg;
+}
+
+/* ============================================================
+   HESAPLAMA MOTORU
+   ============================================================ */
+function calculateMetrics(){
+    const boreR = params.bore / 2, rodR = params.rod / 2;
+    const A1 = Math.PI * boreR * boreR;
+    const A2 = Math.PI * (boreR*boreR - rodR*rodR);
+    const F1 = A1 * params.pressure / 10000;
+    const F2 = A2 * params.pressure / 10000;
+    const Q  = A1 * params.speed * 60 / 1000000;
+    const power = params.pressure * Q / 600;
+    const oilVol = A1 * params.stroke / 1000000;
+    const L = params.stroke * 1.0;
+    const I = Math.PI * Math.pow(params.rod, 4) / 64;
+    const Fk = Math.PI * Math.PI * E_STEEL * I / (L * L) / 1000;
+    const FS = Fk / Math.max(F1, 0.1);
+    const tubeOuterR = boreR + 14;
+    const tubeVol = Math.PI * (tubeOuterR*tubeOuterR - boreR*boreR) * params.stroke / 1e9;
+    const rodVol  = Math.PI * rodR * rodR * (params.stroke + 100) / 1e9;
+    const weight  = (tubeVol + rodVol) * 7850;
+    return { A1, A2, F1, F2, Q, power, oilVol, Fk, FS, weight };
+}
+
+function updateKPIs(m){
+    document.getElementById('kpi-push').innerHTML  = m.F1.toFixed(1) + ' <small>kN</small>';
+    document.getElementById('kpi-pull').innerHTML  = m.F2.toFixed(1) + ' <small>kN</small>';
+    document.getElementById('kpi-flow').innerHTML  = m.Q.toFixed(1) + ' <small>L/min</small>';
+    document.getElementById('kpi-power').innerHTML = m.power.toFixed(2) + ' <small>kW</small>';
+    document.getElementById('eng-push').textContent   = m.F1.toFixed(1) + ' kN';
+    document.getElementById('eng-pull').textContent   = m.F2.toFixed(1) + ' kN';
+    document.getElementById('eng-flow').textContent   = m.Q.toFixed(1) + ' L/min';
+    document.getElementById('eng-power').textContent  = m.power.toFixed(2) + ' kW';
+    document.getElementById('eng-oil').textContent    = m.oilVol.toFixed(2) + ' L';
+    document.getElementById('eng-buckling').textContent = m.Fk.toFixed(0) + ' kN';
+    const fsEl = document.getElementById('eng-buckling-fs');
+    fsEl.textContent = m.FS.toFixed(2);
+    fsEl.className = 'val ' + (m.FS >= 3 ? 'green' : m.FS >= 1.5 ? 'orange' : 'red');
+    document.getElementById('calc-push').textContent   = m.F1.toFixed(1) + ' kN';
+    document.getElementById('calc-pull').textContent   = m.F2.toFixed(1) + ' kN';
+    document.getElementById('calc-weight').textContent = m.weight.toFixed(1) + ' kg';
+    const fsCalc = document.getElementById('calc-buckling-fs');
+    fsCalc.textContent = m.FS.toFixed(2);
+    fsCalc.style.color = m.FS >= 3 ? '#2ea043' : m.FS >= 1.5 ? '#e65100' : '#c8102e';
+    document.getElementById('gaugeSafetyVal').textContent = m.FS.toFixed(1);
+    const capacityPct = Math.min(100, (params.pressure / currentCategory().maxPressure) * 100);
+    document.getElementById('gaugeCapacityVal').textContent = capacityPct.toFixed(0) + '%';
+    document.getElementById('chartForceLabel').textContent = 'p = ' + params.pressure + ' bar';
+}
+
+function updateBOM(){
+    const v = currentVariant(), cat = currentCategory();
+    const seals = getSelectedSeals();
+    const bore = params.bore, rod = params.rod;
+    const prefix = cat.prefix;
+    const items = {
+        'Silindir Gövdesi': [
+            { name: 'Silindir Tüpü',        code: `${prefix}-TUBE-${bore}x${params.stroke}`, qty: 1 },
+            { name: 'Arka Kapak',            code: `${prefix}-CAP-REAR-${bore}`,              qty: 1 },
+            { name: 'Ön Kapak (Boğaz)',      code: `${prefix}-CAP-FRONT-${bore}`,             qty: 1 }
+        ],
+        'Hareketli Grup': [
+            { name: 'Piston',        code: `${prefix}-PIS-${bore}`,               qty: 1 },
+            { name: 'Piston Mili',   code: `${prefix}-ROD-${rod}x${params.stroke}`, qty: 1 }
+        ],
+        'Sızdırmazlık (Kastaş)': [
+            { name: seals.piston.name, code: seals.piston.code + '-' + bore, qty: 1 },
+            { name: seals.rod.name,    code: seals.rod.code + '-' + rod,     qty: 1 },
+            { name: seals.wiper.name,  code: seals.wiper.code + '-' + rod,   qty: 1 },
+            { name: seals.guide.name,  code: seals.guide.code + '-' + bore,  qty: 1 }
+        ],
+        'Bağlantı Elemanları': [
+            { name: 'Hidrolik Port (Giriş/Çıkış)', code: `${prefix}-PORT-G${Math.round(bore/25)*25}`, qty: 2 }
+        ]
+    };
+    if(v.frontMount) items['Bağlantı Elemanları'].push({ name: 'Ön Mafsal: ' + v.frontMount, code: `${prefix}-MOUNT-F-${v.frontMount}`, qty: 1 });
+    if(v.rearMount)  items['Bağlantı Elemanları'].push({ name: 'Arka Mafsal: ' + v.rearMount, code: `${prefix}-MOUNT-R-${v.rearMount}`,  qty: 1 });
+
+    let totalItems = 0, html = '';
+    Object.entries(items).forEach(([group, list]) => {
+        html += `<div class="bom-category">${group}</div>`;
+        list.forEach(item => {
+            html += `<div class="bom-row">
+                <span class="bom-name">${item.name}</span>
+                <span class="bom-code">${item.code}</span>
+                <span class="bom-qty">${item.qty}</span>
+            </div>`;
+            totalItems += 1;
+        });
+    });
+    document.getElementById('bom-panel').innerHTML = html;
+    document.getElementById('bom-count').textContent = totalItems;
+}
+
+function updateOrderCode(){
+    const cat = currentCategory();
+    document.getElementById('order-code').textContent = `${cat.prefix}/${params.bore}/${params.rod}/${params.stroke}/${params.pressure}`;
+}
+
+/* ============================================================
+   GRAFİKLER
+   ============================================================ */
+function setupChartDefaults(){
+    if(window.Chart){
+        Chart.defaults.color='#8b949e';
+        Chart.defaults.font.family="'Segoe UI',sans-serif";
+        Chart.defaults.font.size=10;
+        Chart.defaults.borderColor='#30363d';
+    }
+}
+
+function initCharts(){
+    if(!window.Chart) return;
+    setupChartDefaults();
+    const gaugeOpts = {
+        type: 'doughnut',
+        options: {
+            responsive: true, maintainAspectRatio: false, cutout: '75%',
+            plugins: { legend: { display: false }, tooltip: { enabled: false } }
+        }
+    };
+    if(!gaugeSafety) gaugeSafety = new Chart(document.getElementById('gaugeSafety'), {
+        ...gaugeOpts,
+        data: { datasets: [{ data: [0, 10], backgroundColor: ['#2ea043', '#21262d'], borderWidth: 0 }] }
+    });
+    if(!gaugeCapacity) gaugeCapacity = new Chart(document.getElementById('gaugeCapacity'), {
+        ...gaugeOpts,
+        data: { datasets: [{ data: [0, 100], backgroundColor: ['#1f6feb', '#21262d'], borderWidth: 0 }] }
+    });
+    if(!chartForcePressure) chartForcePressure = new Chart(document.getElementById('chartForcePressure'), {
+        type: 'line',
+        data: {
+            labels: [],
+            datasets: [
+                { label: 'İtme (kN)',  data: [], borderColor: '#2ea043', backgroundColor: 'rgba(46,160,67,0.15)', tension: 0.3, fill: true, pointRadius: 2 },
+                { label: 'Çekme (kN)', data: [], borderColor: '#f9a825', backgroundColor: 'rgba(249,168,37,0.15)', tension: 0.3, fill: true, pointRadius: 2 }
+            ]
+        },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { labels: { color: '#8b949e', font: { size: 9 }, boxWidth: 10 } } },
+            scales: {
+                x: { grid: { color: '#30363d' }, ticks: { color: '#8b949e', font: { size: 9 } } },
+                y: { grid: { color: '#30363d' }, ticks: { color: '#8b949e', font: { size: 9 } } }
+            }
+        }
+    });
+    if(!chartBoreCompare) chartBoreCompare = new Chart(document.getElementById('chartBoreCompare'), {
+        type: 'bar',
+        data: { labels: [], datasets: [{ label: 'İtme (kN)', data: [], backgroundColor: '#c8102e', borderRadius: 3 }] },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+                x: { grid: { color: '#30363d' }, ticks: { color: '#8b949e', font: { size: 9 } } },
+                y: { grid: { color: '#30363d' }, ticks: { color: '#8b949e', font: { size: 9 } } }
+            }
+        }
+    });
+}
+
+function initChartsSafely(){
+    if(window.Chart){
+        try{ initCharts(); updateCharts(calculateMetrics()); }catch(e){ console.warn(e); }
+    } else {
+        loadScriptWithFallback([
+            'https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js',
+            'https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js'
+        ]).then(function(){
+            if(window.Chart){
+                try{ initCharts(); updateCharts(calculateMetrics()); }catch(e){ console.warn(e); }
+            }
+        }).catch(function(){});
+    }
+}
+
+function updateCharts(m){
+    if(gaugeSafety){
+        gaugeSafety.data.datasets[0].data = [Math.min(m.FS, 10), Math.max(0, 10 - Math.min(m.FS, 10))];
+        gaugeSafety.data.datasets[0].backgroundColor = [m.FS >= 3 ? '#2ea043' : m.FS >= 1.5 ? '#f9a825' : '#c8102e', '#21262d'];
+        gaugeSafety.update();
+    }
+    const capPct = Math.min(100, (params.pressure / currentCategory().maxPressure) * 100);
+    if(gaugeCapacity){
+        gaugeCapacity.data.datasets[0].data = [capPct, 100 - capPct];
+        gaugeCapacity.update();
+    }
+    if(chartForcePressure){
+        const labels = [], dataPush = [], dataPull = [];
+        const boreR = params.bore/2, rodR = params.rod/2;
+        const A1 = Math.PI * boreR * boreR;
+        const A2 = Math.PI * (boreR*boreR - rodR*rodR);
+        const maxP = currentCategory().maxPressure;
+        for(let p = 0; p <= maxP; p += 25){
+            labels.push(p + ' bar');
+            dataPush.push(+(A1 * p / 10000).toFixed(1));
+            dataPull.push(+(A2 * p / 10000).toFixed(1));
+        }
+        chartForcePressure.data.labels = labels;
+        chartForcePressure.data.datasets[0].data = dataPush;
+        chartForcePressure.data.datasets[1].data = dataPull;
+        chartForcePressure.update();
+    }
+    if(chartBoreCompare){
+        const bores = [40, 63, 80, 100, 125, 160, 200];
+        const values = bores.map(b => +(Math.PI * (b/2) * (b/2) * params.pressure / 10000).toFixed(0));
+        chartBoreCompare.data.labels = bores.map(b => 'Ø' + b);
+        chartBoreCompare.data.datasets[0].data = values;
+        chartBoreCompare.update();
+    }
+}
+
+/* ============================================================
+   UI SEÇİMLER
+   ============================================================ */
+function buildCategoryGrid(){
+    const grid = document.getElementById('cat-grid');
+    grid.innerHTML = '';
+    Object.entries(CATEGORIES).forEach(([key, cat]) => {
+        const card = document.createElement('div');
+        card.className = 'cat-card' + (params.category === key ? ' active' : '');
+        card.innerHTML = `<span class="cat-icon">${cat.icon}</span>
+            <div class="cat-name">${cat.label}</div>
+            <div class="cat-count">${cat.variants.length} varyasyon</div>`;
+        card.onclick = () => selectCategory(key);
+        grid.appendChild(card);
+    });
+}
+
+function selectCategory(key){
+    params.category = key;
+    params.variantIndex = 0;
+    const cat = CATEGORIES[key];
+    if(params.pressure > cat.maxPressure) params.pressure = cat.maxPressure;
+    if(params.stroke > cat.maxStroke) params.stroke = cat.maxStroke;
+    document.getElementById('pressure-input').value = params.pressure;
+    document.getElementById('stroke-input').value = params.stroke;
+    document.getElementById('pressure-max-label').textContent = cat.maxPressure;
+    document.getElementById('stroke-max-label').textContent = cat.maxStroke;
+    document.getElementById('rod-telescopic-note').style.display = (key === 'teleskopik') ? 'block' : 'none';
+    buildCategoryGrid();
+    buildVariantGrid();
+    populateRodSelect();
+    updateParameters();
+}
+
+function buildVariantGrid(){
+    const grid = document.getElementById('variant-grid');
+    const cat = CATEGORIES[params.category];
+    grid.innerHTML = '';
+    cat.variants.forEach((v, i) => {
+        const chip = document.createElement('div');
+        chip.className = 'variant-chip' + (i === params.variantIndex ? ' active' : '');
+        const colorHex = '#' + (v.color || 0x888888).toString(16).padStart(6, '0');
+        chip.innerHTML = `<div class="vc-swatch" style="background:${colorHex}"></div><div class="vc-name">${v.name}</div>`;
+        chip.onclick = () => selectVariant(i);
+        grid.appendChild(chip);
+    });
+    document.getElementById('variant-desc').textContent = `${cat.label} — ${cat.variants[params.variantIndex].name}`;
+}
+
+function selectVariant(index){
+    params.variantIndex = index;
+    buildVariantGrid();
+    updateParameters();
+}
+
+function populateBoreSelect(){
+    const sel = document.getElementById('bore-select');
+    sel.innerHTML = '';
+    Object.keys(rodDatabase).forEach(b => {
+        const opt = document.createElement('option');
+        opt.value = b; opt.textContent = b + ' mm';
+        if(parseInt(b) === params.bore) opt.selected = true;
+        sel.appendChild(opt);
+    });
+}
+
+function populateRodSelect(){
+    const sel = document.getElementById('rod-select');
+    const bore = parseInt(params.bore);
+    const rods = rodDatabase[bore] || [Math.round(bore/2)];
+    sel.innerHTML = '';
+    rods.forEach(r => {
+        const opt = document.createElement('option');
+        opt.value = r; opt.textContent = r + ' mm';
+        if(r === params.rod) opt.selected = true;
+        sel.appendChild(opt);
+    });
+    if(!rods.includes(params.rod)){
+        params.rod = rods[0];
+        sel.value = rods[0];
+    }
+}
+
+function onBoreChange(){
+    params.bore = parseInt(document.getElementById('bore-select').value);
+    populateRodSelect();
+    updateParameters();
+}
+
+function onRodSelectChange(){
+    params.rod = parseInt(document.getElementById('rod-select').value);
+    updateParameters();
+}
+
+function onSealKitChange(){
+    params.sealKit = document.getElementById('seal-kit-select').value;
+    const kits = {
+        'std-pu':  { p: 'K18', r: 'K22', w: 'K06' },
+        'hd-ptfe': { p: 'K16', r: 'K21', w: 'K07' },
+        'kompakt': { p: 'K01', r: 'K33', w: 'K06' }
+    };
+    const kit = kits[params.sealKit];
+    if(kit){
+        params.sealPiston = kit.p; params.sealRod = kit.r; params.sealWiper = kit.w;
+        document.getElementById('seal-piston-select').value = kit.p;
+        document.getElementById('seal-rod-select').value = kit.r;
+        document.getElementById('seal-wiper-select').value = kit.w;
+    }
+    updateParameters();
+}
+
+function onCustomSealChange(){
+    params.sealPiston = document.getElementById('seal-piston-select').value;
+    params.sealRod    = document.getElementById('seal-rod-select').value;
+    params.sealWiper  = document.getElementById('seal-wiper-select').value;
+    params.sealGuide  = document.getElementById('seal-guide-select').value;
+    updateParameters();
+}
+
+/* ============================================================
+   ANA GÜNCELLEME
+   ============================================================ */
+function updateParameters(){
+    params.stroke   = Math.max(10,  parseFloat(document.getElementById('stroke-input').value)   || 800);
+    params.pressure = Math.max(10,  parseFloat(document.getElementById('pressure-input').value) || 250);
+    params.speed    = Math.max(1,   parseFloat(document.getElementById('speed-input').value)    || 100);
+    const cat = currentCategory();
+    params.stroke   = Math.min(params.stroke,   cat.maxStroke);
+    params.pressure = Math.min(params.pressure, cat.maxPressure);
+    document.getElementById('stroke-input').value   = params.stroke;
+    document.getElementById('pressure-input').value = params.pressure;
+
+    if(updateTimer) clearTimeout(updateTimer);
+    updateTimer = setTimeout(function(){
+        if(window.THREE && cylinderGroup){
+            try{
+                build3DCylinder();
+                requestAnimationFrame(function(){
+                    try{ fitCameraToModel(true); }catch(e){}
+                });
+            }catch(e){ console.error('3D build hatası:', e); }
+        }
+        try{ draw2DCAD(); }catch(e){ console.error('2D çizim hatası:', e); }
+    }, 150);
+
+    const m = calculateMetrics();
+    updateKPIs(m);
+    updateBOM();
+    updateOrderCode();
+    updateCharts(m);
+    document.getElementById('overlay-model-name').textContent = currentCategory().label + ' — ' + currentVariant().name;
+    document.getElementById('overlay-mode').textContent = params.mode === 'cutaway' ? 'Kesit görünümü' : 'Tam model';
+}
+
+/* ============================================================
+   GÖRÜNÜM / SEKME
+   ============================================================ */
+function switchTab(tab){
+    document.getElementById('tab-3d').classList.toggle('active', tab === '3d');
+    document.getElementById('tab-2d').classList.toggle('active', tab === '2d');
+    document.getElementById('viewport-3d').style.display = tab === '3d' ? 'block' : 'none';
+    document.getElementById('viewport-2d').style.display = tab === '2d' ? 'block' : 'none';
+    if(tab === '2d'){
+        try{ draw2DCAD(); }catch(e){}
+    } else {
+        onWindowResize();
+        if(window.THREE && cylinderGroup && camera && controls){
+            setTimeout(function(){ try{ fitCameraToModel(true); }catch(e){} }, 80);
+        }
+    }
+}
+
+function setVisualMode(mode){
+    params.mode = mode;
+    document.getElementById('btn-solid').classList.toggle('active', mode === 'solid');
+    document.getElementById('btn-cutaway').classList.toggle('active', mode === 'cutaway');
+    if(window.THREE && cylinderGroup){
+        try{
+            build3DCylinder();
+            fitCameraToModel(true);
+        }catch(e){ console.error(e); }
+    }
+    document.getElementById('overlay-mode').textContent = params.mode === 'cutaway' ? 'Kesit görünümü' : 'Tam model';
+}
+
+function toggleFullscreen(){
+    const isFs = document.body.classList.toggle('viewport-fullscreen');
+    const btn = document.getElementById('btn-mobile-fs');
+    if(btn) btn.textContent = isFs ? '✕ Kapat' : '⛶ Tam Ekran';
+    setTimeout(function(){
+        onWindowResize();
+        if(window.THREE && camera && controls){
+            setTimeout(function(){ try{ fitCameraToModel(true); }catch(e){} }, 150);
+        }
+    }, 220);
+}
+
+window.addEventListener('orientationchange', function(){
+    setTimeout(onWindowResize, 250);
+});
+
+/* ============================================================
+   3D FALLBACK & YEDEK KÜTÜPHANE YÜKLEME
+   ============================================================ */
+function show3DFallback(msg){
+    const c = document.getElementById('viewport-3d');
+    if(!c) return;
+    c.innerHTML = `<div class="viewport-fallback">
+        <div class="vf-icon">🧊</div>
+        <div class="vf-title">3D Görünüm Kullanılamıyor</div>
+        <div class="vf-msg">${msg || 'WebGL / 3D kütüphanesi başlatılamadı.'}</div>
+        <div class="vf-actions">
+            <button onclick="switchTab('2d')">2D Teknik Resime Geç</button>
+            <button class="secondary" onclick="location.reload()">Tekrar Dene</button>
+        </div>
+    </div>`;
+}
+
+function safeInit3D(){
+    if(!window.THREE){
+        show3DFallback('3D kütüphanesi (Three.js) bu ortamda yüklenemedi.');
+        return false;
+    }
+    try{
+        if(!renderer) init3D();
+        return true;
+    }catch(err){
+        console.error('3D başlatma hatası:', err);
+        try{ if(renderer && renderer.domElement) renderer.domElement.remove(); }catch(e){}
+        scene = null; camera = null; renderer = null; controls = null; cylinderGroup = null;
+        threeInitFailed = true;
+        show3DFallback('3D görünüm başlatılamadı.<br>' + ((err && err.message) ? err.message : 'WebGL desteklenmiyor olabilir.'));
+        return false;
+    }
+}
+
+async function ensureThreeAndInit3D(){
+    const c = document.getElementById('viewport-3d');
+    if(c && !window.THREE){
+        c.innerHTML = '<div class="viewport-fallback"><div class="vf-title">3D yükleniyor...</div><div class="vf-msg">Model hazırlanıyor, lütfen bekleyin.</div></div>';
+    }
+    try{
+        if(!window.THREE){
+            await loadScriptWithFallback([
+                'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',
+                'https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js',
+                'https://unpkg.com/three@0.128.0/build/three.min.js'
+            ]);
+        }
+        if(window.THREE && !THREE.OrbitControls){
+            await loadScriptWithFallback([
+                'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js',
+                'https://unpkg.com/three@0.128.0/examples/js/controls/OrbitControls.js'
+            ]).catch(()=>{});
+        }
+        if(window.THREE && !THREE.STLExporter){
+            await loadScriptWithFallback([
+                'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/exporters/STLExporter.js',
+                'https://unpkg.com/three@0.128.0/examples/js/exporters/STLExporter.js'
+            ]).catch(()=>{});
+        }
+        if(safeInit3D()){
+            if(cylinderGroup){
+                try{
+                    build3DCylinder();
+                    const slider = document.getElementById('manual-stroke-pos');
+                    if(!isAnimating && slider && parseFloat(slider.value) > 0)
+                        applyStrokePosition(parseFloat(slider.value) / 100);
+                    requestAnimationFrame(function(){ fitCameraToModel(true); });
+                }catch(e){ console.error(e); }
+            }
+        }
+    }catch(err){
+        console.error(err);
+        show3DFallback('3D kütüphanesi yüklenemedi (çevrimdışı veya engellenmiş olabilir).<br>2D Teknik Resim ve hesaplamalar kullanılabilir.');
+    }
+}
+
+/* ============================================================
+   3D STL İNDİRME
+   ============================================================ */
+async function download3DSolid(){
+    if(!window.THREE || !cylinderGroup){
+        alert('3D model hazır değil. Lütfen 3D görünümün yüklenmesini bekleyin veya 2D PDF kullanın.');
+        return;
+    }
+    if(!THREE.STLExporter){
+        try{
+            await loadScriptWithFallback([
+                'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/exporters/STLExporter.js',
+                'https://unpkg.com/three@0.128.0/examples/js/exporters/STLExporter.js'
+            ]);
+        }catch(e){}
+    }
+    if(!THREE.STLExporter){ alert('STL dışa aktarma kütüphanesi yüklenemedi.'); return; }
+    try{
+        const exporter = new THREE.STLExporter();
+        const result = exporter.parse(cylinderGroup);
+        const blob = new Blob([result], { type: 'application/octet-stream' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `silindir-${params.bore}x${params.rod}x${params.stroke}.stl`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+    }catch(e){
+        console.error(e);
+        alert('STL dışa aktarılamadı: ' + e.message);
+    }
+}
+
+/* ============================================================
+   PDF YARDIMCILARI
+   ============================================================ */
+function trAscii(s){
+    return String(s == null ? '' : s)
+        .replace(/ğ/g,'g').replace(/Ğ/g,'G')
+        .replace(/ü/g,'u').replace(/Ü/g,'U')
+        .replace(/ş/g,'s').replace(/Ş/g,'S')
+        .replace(/ı/g,'i').replace(/İ/g,'I')
+        .replace(/ö/g,'o').replace(/Ö/g,'O')
+        .replace(/ç/g,'c').replace(/Ç/g,'C')
+        .replace(/₀/g,'0').replace(/₁/g,'1').replace(/₂/g,'2')
+        .replace(/Ø/g,'C').replace(/×/g,'x');
+}
+
+function svgToImageDataUrl(svgEl, width, height, bgColor){
+    return new Promise(function(resolve, reject){
+        try{
+            const clone = svgEl.cloneNode(true);
+            const vb = svgEl.getAttribute('viewBox');
+            if(vb) clone.setAttribute('viewBox', vb);
+            clone.setAttribute('width', width);
+            clone.setAttribute('height', height);
+            clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+
+            const styleEl = document.createElementNS('http://www.w3.org/2000/svg', 'style');
+            styleEl.textContent = '.hatch-lines{stroke:#4a5568;stroke-width:0.8;} text{font-family:"Segoe UI",Arial,sans-serif;}';
+            clone.insertBefore(styleEl, clone.firstChild);
+
+            const xmlStr = new XMLSerializer().serializeToString(clone);
+            const encoded = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(xmlStr);
+
+            const img = new Image();
+            img.onload = function(){
+                try{
+                    const canvas = document.createElement('canvas');
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+                    if(bgColor){
+                        ctx.fillStyle = bgColor;
+                        ctx.fillRect(0, 0, width, height);
+                    }
+                    ctx.drawImage(img, 0, 0, width, height);
+                    resolve(canvas.toDataURL('image/png'));
+                }catch(e){ reject(e); }
+            };
+            img.onerror = function(){ reject(new Error('SVG render hatasi')); };
+            img.src = encoded;
+        }catch(e){ reject(e); }
+    });
+}
+
+/* ============================================================
+   2D PDF + GRAFİK İNDİRME (YENİ)
+   ============================================================ */
+async function download2DPDF(){
+    const btn = document.getElementById('btn-pdf');
+    const origText = btn ? btn.textContent : '2D PDF + Grafik';
+    if(btn){ btn.disabled = true; btn.textContent = 'PDF hazırlanıyor...'; }
+
+    try{
+        if(!window.jspdf){
+            try{
+                await loadScriptWithFallback([
+                    'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
+                    'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js'
+                ]);
+            }catch(e){}
+        }
+        if(!window.jspdf){
+            alert('PDF kütüphanesi yüklenemedi. İnternet bağlantınızı kontrol edin.');
+            return;
+        }
+
+        // 2D SVG'i güncel hale getir
+        try{ draw2DCAD(); }catch(e){}
+        await new Promise(r => setTimeout(r, 100));
+
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF('l', 'mm', 'a4'); // 297x210 landscape
+        const pw = 297, ph = 210;
+        const m = 8;
+
+        // ---- ARKAPLAN ----
+        pdf.setFillColor(13, 17, 23);
+        pdf.rect(0, 0, pw, ph, 'F');
+        pdf.setFillColor(200, 16, 46);
+        pdf.rect(0, 0, pw, 2.5, 'F');
+
+        // ---- BAŞLIK ----
+        pdf.setTextColor(255, 255, 255);
+        pdf.setFontSize(14);
+        pdf.setFont(undefined, 'bold');
+        pdf.text('OZCELIKLER HIDROLIK - TEKNIK RESIM', m, 11);
+
+        pdf.setFontSize(8);
+        pdf.setFont(undefined, 'normal');
+        pdf.setTextColor(139, 148, 158);
+        const subTitle = currentCategory().label + ' / ' + currentVariant().name +
+                         '  |  ' + params.bore + ' x ' + params.rod + ' x ' + params.stroke + ' mm' +
+                         '  |  ' + params.pressure + ' bar';
+        pdf.text(trAscii(subTitle), m, 16);
+
+        // ---- 2D TEKNİK RESİM BLOĞU ----
+        const drawY = 19;
+        const drawH = 92;
+        const drawW = pw - m * 2;
+        let drawingOk = false;
+        try{
+            const svgEl = document.getElementById('cad-svg');
+            if(svgEl){
+                // SVG'nin doğal oranı 1100:620 ≈ 1.774; yüksek çözünürlük için 2x
+                const dataUrl = await svgToImageDataUrl(svgEl, 2200, 1240, '#12161f');
+                pdf.addImage(dataUrl, 'PNG', m, drawY, drawW, drawH, undefined, 'FAST');
+                drawingOk = true;
+            }
+        }catch(e){
+            console.warn('2D SVG eklenemedi:', e);
+        }
+        // Çerçeve + başlık çubuğu
+        pdf.setDrawColor(48, 54, 61);
+        pdf.rect(m, drawY, drawW, drawH);
+        if(!drawingOk){
+            pdf.setFontSize(10);
+            pdf.setTextColor(139, 148, 158);
+            pdf.text('(2D teknik resim olusturulamadi - 2D sekmesini acip tekrar deneyin)', m + 5, drawY + 10);
+        }
+        pdf.setFillColor(22, 27, 34);
+        pdf.rect(m, drawY, 55, 6, 'F');
+        pdf.setFontSize(8);
+        pdf.setFont(undefined, 'bold');
+        pdf.setTextColor(78, 209, 161);
+        pdf.text('2D TEKNIK RESIM', m + 3, drawY + 4.2);
+        pdf.setFont(undefined, 'normal');
+
+        // ---- ORTA SATIR: VERİ + GRAFİKLER ----
+        const midY = drawY + drawH + 3;
+        const midH = 55;
+        const dataW = 88;
+        const gap = 3;
+        const chW = (pw - m * 2 - dataW - gap * 2) / 2;
+
+        // Veri paneli (sol)
+        pdf.setFillColor(22, 27, 34);
+        pdf.rect(m, midY, dataW, midH, 'F');
+        pdf.setDrawColor(48, 54, 61);
+        pdf.rect(m, midY, dataW, midH);
+
+        pdf.setFontSize(8);
+        pdf.setFont(undefined, 'bold');
+        pdf.setTextColor(78, 209, 161);
+        pdf.text('HESAP SONUCLARI', m + 3, midY + 5);
+
+        const met = calculateMetrics();
+        const rows = [
+            ['Bore / Rod:',    params.bore + ' / ' + params.rod + ' mm'],
+            ['Strok:',         params.stroke + ' mm'],
+            ['Basinc:',        params.pressure + ' bar'],
+            ['Hiz:',           params.speed + ' mm/s'],
+            ['Itme F1:',       met.F1.toFixed(1) + ' kN'],
+            ['Cekme F2:',      met.F2.toFixed(1) + ' kN'],
+            ['Debi Q:',        met.Q.toFixed(1) + ' L/min'],
+            ['Guc:',           met.power.toFixed(2) + ' kW'],
+            ['Yag Hacmi:',     met.oilVol.toFixed(2) + ' L'],
+            ['Agirlik:',       met.weight.toFixed(1) + ' kg'],
+            ['Burkulma Fk:',   met.Fk.toFixed(0) + ' kN'],
+            ['Emniyet FS:',    met.FS.toFixed(2)]
+        ];
+        pdf.setFont(undefined, 'normal');
+        pdf.setFontSize(7.5);
+        let ry = midY + 10.5;
+        rows.forEach(function(pair){
+            pdf.setTextColor(139, 148, 158);
+            pdf.text(trAscii(pair[0]), m + 3, ry);
+            pdf.setTextColor(255, 255, 255);
+            pdf.text(trAscii(pair[1]), m + dataW - 3, ry, { align: 'right' });
+            ry += 3.55;
+        });
+
+        // Grafik 1 (orta)
+        const ch1X = m + dataW + gap;
+        pdf.setFillColor(22, 27, 34);
+        pdf.rect(ch1X, midY, chW, midH, 'F');
+        pdf.setDrawColor(48, 54, 61);
+        pdf.rect(ch1X, midY, chW, midH);
+        pdf.setFillColor(22, 27, 34);
+        pdf.rect(ch1X, midY, chW, 5, 'F');
+        pdf.setFontSize(7.5);
+        pdf.setFont(undefined, 'bold');
+        pdf.setTextColor(78, 209, 161);
+        pdf.text(trAscii('BASINC - KUVVET'), ch1X + 2, midY + 3.5);
+        pdf.setFont(undefined, 'normal');
+        try{
+            if(chartForcePressure && typeof chartForcePressure.toBase64Image === 'function'){
+                const img = chartForcePressure.toBase64Image('image/png', 1);
+                pdf.addImage(img, 'PNG', ch1X + 1.5, midY + 6, chW - 3, midH - 7.5, undefined, 'FAST');
+            }
+        }catch(e){ console.warn('Force chart eklenemedi:', e); }
+
+        // Grafik 2 (sağ)
+        const ch2X = ch1X + chW + gap;
+        pdf.setFillColor(22, 27, 34);
+        pdf.rect(ch2X, midY, chW, midH, 'F');
+        pdf.setDrawColor(48, 54, 61);
+        pdf.rect(ch2X, midY, chW, midH);
+        pdf.setFontSize(7.5);
+        pdf.setFont(undefined, 'bold');
+        pdf.setTextColor(78, 209, 161);
+        pdf.text(trAscii('PISTON CAPI KARSILASTIRMA'), ch2X + 2, midY + 3.5);
+        pdf.setFont(undefined, 'normal');
+        try{
+            if(chartBoreCompare && typeof chartBoreCompare.toBase64Image === 'function'){
+                const img = chartBoreCompare.toBase64Image('image/png', 1);
+                pdf.addImage(img, 'PNG', ch2X + 1.5, midY + 6, chW - 3, midH - 7.5, undefined, 'FAST');
+            }
+        }catch(e){ console.warn('Bore chart eklenemedi:', e); }
+
+        // ---- BOM (alt, 2 kolon) ----
+        const bomY = midY + midH + 3;
+        const bomH = ph - bomY - m;
+        pdf.setFillColor(22, 27, 34);
+        pdf.rect(m, bomY, pw - m * 2, bomH, 'F');
+        pdf.setDrawColor(48, 54, 61);
+        pdf.rect(m, bomY, pw - m * 2, bomH);
+
+        pdf.setFontSize(8);
+        pdf.setFont(undefined, 'bold');
+        pdf.setTextColor(78, 209, 161);
+        pdf.text('MALZEME LISTESI (BOM)', m + 3, bomY + 4.5);
+
+        pdf.setTextColor(249, 168, 37);
+        pdf.setFontSize(7.5);
+        pdf.text(trAscii('Siparis: ' + document.getElementById('order-code').textContent),
+                 pw - m - 3, bomY + 4.5, { align: 'right' });
+        pdf.setFont(undefined, 'normal');
+
+        // BOM'u 2 kolona böl
+        const colW = (pw - m * 2 - 8) / 2;
+        const contentTop = bomY + 8;
+        const contentBottom = ph - m - 2;
+        const colGap = 4;
+
+        // Önce tüm DOM öğelerini topla, kolonlara yerleştir
+        const bomPanel = document.getElementById('bom-panel');
+        const items = [];
+        if(bomPanel){
+            Array.from(bomPanel.children).forEach(function(el){
+                if(el.classList.contains('bom-category')){
+                    items.push({ type: 'cat', text: el.textContent });
+                } else if(el.classList.contains('bom-row')){
+                    const name = el.querySelector('.bom-name')?.textContent || '';
+                    const code = el.querySelector('.bom-code')?.textContent || '';
+                    const qty  = el.querySelector('.bom-qty')?.textContent  || '';
+                    items.push({ type: 'row', name, code, qty });
+                }
+            });
+        }
+
+        // Kolon 1 doldur, taşarsa kolon 2'ye geç
+        let col = 0;
+        let cy = contentTop;
+        const rowH = 3.0;
+        const catH = 3.6;
+        const colX = function(c){ return m + 3 + c * (colW + colGap); };
+
+        items.forEach(function(it){
+            const h = (it.type === 'cat') ? catH : rowH;
+            if(cy + h > contentBottom - 0.5){
+                col += 1;
+                cy = contentTop;
+                if(col >= 2) return; // 2 kolon dolarsa dur
+            }
+            if(it.type === 'cat'){
+                pdf.setFont(undefined, 'bold');
+                pdf.setFontSize(7.2);
+                pdf.setTextColor(230, 81, 0);
+                pdf.text(trAscii(it.text), colX(col), cy + 2);
+                pdf.setFont(undefined, 'normal');
+            } else {
+                pdf.setFontSize(6.8);
+                pdf.setTextColor(230, 237, 243);
+                pdf.text(trAscii(it.name), colX(col), cy + 2);
+                pdf.setTextColor(78, 209, 161);
+                pdf.text(trAscii(it.code), colX(col) + colW * 0.55, cy + 2);
+                pdf.setTextColor(230, 81, 0);
+                pdf.text('x' + trAscii(it.qty), colX(col) + colW - 1, cy + 2, { align: 'right' });
+            }
+            cy += h;
+        });
+
+        // ---- ALT BİLGİ ----
+        pdf.setFontSize(6.5);
+        pdf.setTextColor(139, 148, 158);
+        const stamp = new Date().toLocaleString('tr-TR');
+        pdf.text(trAscii('Ozcelikler Hidrolik - ' + stamp), m, ph - 2.5);
+        pdf.text('Sayfa 1 / 1', pw - m, ph - 2.5, { align: 'right' });
+
+        // ---- KAYDET ----
+        const fileName = `silindir-${params.bore}x${params.rod}x${params.stroke}.pdf`;
+        pdf.save(fileName);
+
+    }catch(e){
+        console.error('PDF oluşturma hatası:', e);
+        alert('PDF oluşturulamadı: ' + (e && e.message ? e.message : e));
+    }finally{
+        if(btn){ btn.disabled = false; btn.textContent = origText; }
+    }
+}
+
+/* ============================================================
+   INIT
+   ============================================================ */
+function init(){
+    try{
+        populateBoreSelect();
+        populateRodSelect();
+        buildCategoryGrid();
+        buildVariantGrid();
+        const cat = currentCategory();
+        document.getElementById('pressure-max-label').textContent = cat.maxPressure;
+        document.getElementById('stroke-max-label').textContent = cat.maxStroke;
+        document.getElementById('rod-telescopic-note').style.display = (params.category === 'teleskopik') ? 'block' : 'none';
+    }catch(e){ console.error('UI init hatası:', e); }
+
+    initChartsSafely();
+
+    if(window.THREE && THREE.OrbitControls){
+        safeInit3D();
+    } else {
+        ensureThreeAndInit3D();
+    }
+
+    try{ updateParameters(); }catch(e){ console.error('Parametre güncelleme hatası:', e); }
+
+    window.addEventListener('resize', onWindowResize);
+
+    if(window.ResizeObserver){
+        const vc = document.getElementById('viewport-3d');
+        if(vc){
+            let roTimer = null;
+            const ro = new ResizeObserver(function(){
+                if(roTimer) clearTimeout(roTimer);
+                roTimer = setTimeout(onWindowResize, 80);
+            });
+            ro.observe(vc);
+        }
+    }
+
+    setTimeout(function(){
+        if(window.THREE && cylinderGroup && camera && controls){
+            try{ fitCameraToModel(true); }catch(e){}
+        }
+    }, 400);
+}
+
+if(document.readyState === 'loading'){
+    window.addEventListener('DOMContentLoaded', init);
+} else {
+    init();
+}
+</script>
+</body>
+</html>
